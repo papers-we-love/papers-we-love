@@ -27,6 +27,7 @@ We're looking for pull requests related to papers we should add, better organiza
 * [2 Minute Papers](https://www.youtube.com/user/keeroyz)
 * [alphaXiv](https://www.alphaxiv.org/) (Adds a discussion layer; replace "arxiv" with "alphaxiv" in an arXiv paper URL)
 * [arXiv Paper Repository](http://arxiv.org/)
+* [arXiv Preprints Research MCP](https://github.com/theluckystrike/arxiv-preprints-research-mcp) (Public MCP server for searching arXiv preprints, reading abstracts, and pulling citations from AI clients)
 * [Bell System Technical Journal, 1922-1983](https://archive.org/details/bstj-archives)
 * [Best Paper Awards in Computer Science](http://jeffhuang.com/best_paper_awards.html)
 * [cat-v.org](http://doc.cat-v.org/)
