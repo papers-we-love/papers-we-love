@@ -4,7 +4,7 @@
 
 * [Google (GFS)](https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf)
 
-* [Hadoop (HDFS)](https://storageconference.us/2010/Papers/MSST/Shvachko.pdf)
+* [Hadoop (HDFS)](https://web.archive.org/web/20231202165751/https://storageconference.us/2010/Papers/MSST/Shvachko.pdf)
 
 * [Ceph](https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf)
 
