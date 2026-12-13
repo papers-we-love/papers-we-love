@@ -221,7 +221,7 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](http://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf)
 
-* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://web.archive.org/web/20201205213306/http://www.cs.duke.edu/courses/cps399.28/current/papers/sigmod07-YangDasdanEtAl-map_reduce_merge.pdf)
+* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://courses.cs.duke.edu/cps399.28/current/papers/sigmod07-YangDasdanEtAl-map_reduce_merge.pdf)
 
 * [MDCC: Multi-Data Center Consistency](https://amplab.cs.berkeley.edu/wp-content/uploads/2013/03/mdcc-eurosys13.pdf)
 

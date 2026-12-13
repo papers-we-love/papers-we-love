@@ -25,7 +25,7 @@ This is a really great paper that is both complex and straightforward. This pape
 * [Deep Photo Style Transfer](https://arxiv.org/pdf/1703.07511.pdf) (2017) - [Code](https://github.com/luanfujun/deep-photo-styletransfer) - A deep-learning approach to photographic style transfer (that is, taking the style of one photo and automatically applying it to another). The images in this paper are gorgeous.
 
 ### Lighting
-* [Light Propagation Volumes in CryEngine 3](https://web.archive.org/web/20180712160636/http://www.crytek.com/download/Light_Propagation_Volumes.pdf)
+* [Light Propagation Volumes in CryEngine 3](https://www.advances.realtimerendering.com/s2009/Light_Propagation_Volumes.pdf)
 
 ### Bump mapping
 * [Interactive Horizon Mapping: Shadows for bump-mapped surfaces](https://www.ppsloan.org/publications/bs.pdf)
