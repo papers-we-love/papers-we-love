@@ -12,7 +12,7 @@
   - [ASCII version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.a)
   - [POSTSCRIPT version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.ps)
 
-* :scroll: [ScatterAlloc: Massively Parallel Dynamic Memory Allocation for the GPU](https://web.archive.org/web/20240502202328/https://markussteinberger.net/papers/ScatterAlloc.pdf)
+* :scroll: [ScatterAlloc: Massively Parallel Dynamic Memory Allocation for the GPU](scatteralloc-massively-parallel-dynamic-memory-allocation-for-the-gpu.pdf)
 
   Presents a useful algorithm as well as considerations relevant to designing algorithms for GPUs.
 
