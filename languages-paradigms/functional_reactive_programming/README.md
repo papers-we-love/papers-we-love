@@ -12,7 +12,7 @@
 
 * [Wormholes: Introducing Effects to FRP](https://www.danwc.com/data/Winograd-Cort-Wormholes.pdf)
 
-* [Elm: Concurrent FRP for Functional GUIs](https://www.seas.harvard.edu/sites/default/files/files/archived/Czaplicki.pdf)
+* [Elm: Concurrent FRP for Functional GUIs](https://elm-lang.org/assets/papers/concurrent-frp.pdf)
 
 
 ## Hosted Papers
