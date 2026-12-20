@@ -3,45 +3,161 @@
 # Guard clause check if required binaries are installed
 command -v wget > /dev/null 2>&1 || { echo "Error: wget not installed." ; exit 1 ; }
 command -v grep > /dev/null 2>&1 || { echo "Error: grep not installed." ; exit 1 ; }
+command -v mktemp > /dev/null 2>&1 || { echo "Error: mktemp not installed." ; exit 1 ; }
+
+# Percent-decode a URL component like Wget:
+# - %XX (hex) is decoded to its byte, except NUL/control bytes (0x00-0x1F, 0x7F)
+#   and '/' (%2F/%2f) which remain percent-encoded.
+# - literal '/' in query strings (escape_slash=1) is escaped as %2F.
+_decode_url_component() {
+    local input="$1"
+    local escape_slash="${2:-0}"
+    local out=""
+    local i=0
+    local len=${#input}
+    while (( i < len )); do
+        local ch="${input:i:1}"
+        if [[ "${ch}" == "%" && $((i + 2)) -lt len ]]; then
+            local hex="${input:i+1:2}"
+            if [[ "${hex}" =~ ^[0-9A-Fa-f]{2}$ ]]; then
+                local val=$((16#${hex}))
+                if (( val <= 0x1f || val == 0x7f || val == 0x2f )); then
+                    out+="%${hex}"
+                else
+                    local decoded_char
+                    printf -v decoded_char "\\x${hex}"
+                    out+="${decoded_char}"
+                fi
+                (( i += 3 ))
+                continue
+            fi
+        fi
+        if [[ "${escape_slash}" -eq 1 && "${ch}" == "/" ]]; then
+            out+="%2F"
+        else
+            out+="${ch}"
+        fi
+        (( i += 1 ))
+    done
+    printf '%s' "${out}"
+}
+
+# Derive a Wget-compatible local filename from a URL.
+_url_to_filename() {
+    local url="$1"
+    local no_frag="${url%%#*}"
+    local path_part="${no_frag%%\?*}"
+    local query_part=""
+    if [[ "${no_frag}" == *"?"* ]]; then
+        query_part="${no_frag#*\?}"
+    fi
+
+    local file_part="${path_part##*/}"
+    local decoded_path
+    decoded_path=$(_decode_url_component "${file_part}" 0)
+
+    if [[ -n "${query_part}" ]]; then
+        local decoded_query
+        decoded_query=$(_decode_url_component "${query_part}" 1)
+        printf '%s?%s' "${decoded_path}" "${decoded_query}"
+    else
+        printf '%s' "${decoded_path}"
+    fi
+}
+
+# Atomically publish tmp_file to out_file without clobbering any existing file,
+# directory, or symlink (using GNU `ln -T` when available).
+_publish_file() {
+    local tmp_file="$1"
+    local out_file="$2"
+    if ln -T -- "${tmp_file}" "${out_file}" 2>/dev/null; then
+        return 0
+    fi
+    if ln --version >/dev/null 2>&1; then
+        return 1
+    fi
+    if [[ -e "${out_file}" || -L "${out_file}" ]]; then
+        return 1
+    fi
+    ln -- "${tmp_file}" "${out_file}" 2>/dev/null
+}
 
 # Recursively traverse directories in repo scraping markdown file for URLs
 # containing pdfs. Downloads pdfs into respective directories.
 download_for_directory() {
-    cd "$1" || { echo "Error: directory not found." ; exit 1 ; }
+    local dir="$1"
+    local rc=0
+    (
+        cd "$dir" || { echo "Error: directory '$dir' not found." >&2 ; exit 1 ; }
 
-    for f in *; do
-        if [[ -d "$f" ]]; then
-            download_for_directory "./$f" &
-        fi
-    done
-
-    # Scrape URLs from markdown files
-    if compgen -G "*.md" > /dev/null; then
-        urls=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep '\.pdf')
-
-        while IFS= read -r url; do
-            # Ignore empty URLs
-            if [[ -n "$url" ]]; then
-                wget "$url" --no-clobber --quiet --timeout=5 --tries=2
+        local subshell_status=0
+        local pids=()
+        local f
+        for f in *; do
+            if [[ -d "${f}" ]]; then
+                download_for_directory "./${f}" &
+                pids+=("$!")
             fi
-        done <<< "$urls"
+        done
+
+        # Scrape URLs from markdown files
+        if compgen -G "*.md" > /dev/null; then
+            local urls
+            urls=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep '\.pdf')
+
+            local url
+            while IFS= read -r url; do
+                # Ignore empty URLs
+                if [[ -n "${url}" ]]; then
+                    local out_file
+                    out_file=$(_url_to_filename "${url}")
+                    if [[ -z "${out_file}" || "${out_file}" == "." || "${out_file}" == ".." ]]; then
+                        continue
+                    fi
+                    # Preserve idempotency: skip if destination already exists
+                    if [[ -e "${out_file}" || -L "${out_file}" ]]; then
+                        continue
+                    fi
+                    local tmp_file
+                    tmp_file=$(mktemp ".pwl_download.XXXXXX") || continue
+                    if wget "${url}" --quiet --timeout=5 --tries=2 -O "${tmp_file}" 2>/dev/null; then
+                        if head -c 4 "${tmp_file}" | grep -q '%PDF'; then
+                            if ! _publish_file "${tmp_file}" "${out_file}"; then
+                                echo "Warning: failed to save ${out_file}, skipping." >&2
+                            fi
+                        else
+                            echo "Warning: ${url} did not return a valid PDF, skipping." >&2
+                        fi
+                    fi
+                    rm -f -- "${tmp_file}"
+                fi
+            done <<< "${urls}"
+        fi
+
+        local pid
+        for pid in "${pids[@]}"; do
+            wait "${pid}" || subshell_status=1
+        done
+        exit "${subshell_status}"
+    ) || rc=$?
+
+    if [[ "${rc}" -ne 0 ]]; then
+        return "${rc}"
     fi
-    
-    cd ..
-    echo "$1 done."
+    echo "$dir done."
 }
+
+exit_code=0
 
 # If no directories are supplied, iterate over the entire repo.
 if [[ "$#" -eq 0 ]]; then
     REPO_ROOT_DIR="$(dirname "$0")/.."
-    download_for_directory "$REPO_ROOT_DIR"
+    download_for_directory "${REPO_ROOT_DIR}" || exit_code=1
 else
     # Iterate over the specified directories
     for dir in "$@"; do
-        download_for_directory "$dir"
+        download_for_directory "${dir}" || exit_code=1
     done
 fi
 
-# Wait for child processes to terminate
-wait
-
+exit "${exit_code}"
