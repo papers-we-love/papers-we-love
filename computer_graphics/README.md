@@ -50,7 +50,7 @@ This is a really great paper that is both complex and straightforward. This pape
 
 ### Shape grammars
 
-* [Shape Grammars and the Generative Specification of Painting and Sculpture](https://www.researchgate.net/publication/221329330_%27Shape_Grammars_and_the_Generative_Specification_of_Painting_and_Sculpture%27)
+* [Shape Grammars and the Generative Specification of Painting and Sculpture](https://web.archive.org/web/20180921053032/http://www.shapegrammar.org:80/ifip/SGBestPapers72.pdf)
   - A seminal paper that lead to many interesting applications in
     graphics as well as more broadly in design; see also the
     [supplemental readings for George Stiny's MIT course](https://ocw.mit.edu/courses/4-540-introduction-to-shape-grammars-i-fall-2018/pages/lecture-slides-and-supplemental-readings/).
