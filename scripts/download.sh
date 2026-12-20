@@ -17,7 +17,7 @@ download_for_directory() {
 
     # Scrape URLs from markdown files
     if compgen -G "*.md" > /dev/null; then
-        urls=$(grep -E -o 'https?://[^ )]+' ./*.md 2> /dev/null | grep '\.pdf' | cut -d: -f2-)
+        urls=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep '\.pdf')
 
         while IFS= read -r url; do
             # Ignore empty URLs
