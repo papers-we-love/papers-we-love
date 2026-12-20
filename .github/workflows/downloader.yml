@@ -1,0 +1,40 @@
+name: downloader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/download.sh'
+      - 'scripts/test_download*'
+      - '.github/workflows/downloader.yml'
+  pull_request:
+    paths:
+      - 'scripts/download.sh'
+      - 'scripts/test_download*'
+      - '.github/workflows/downloader.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  downloader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate Bash syntax
+        run: bash -n scripts/download.sh
+
+      - name: Test URL extraction and repeat downloads
+        run: python3 scripts/test_download_urls.py
+
+      - name: Run extended downloader regression suite
+        shell: bash
+        run: |
+          # The PDF validation PR (#904) introduces this additional suite.
+          if [[ -f scripts/test_download.sh ]]; then
+            bash -n scripts/test_download.sh
+            bash scripts/test_download.sh
+          fi
