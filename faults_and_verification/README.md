@@ -10,7 +10,7 @@
 
 ## Fault Protection
 
-* [GN&C Fault Protection Fundamentals](https://dataverse.jpl.nasa.gov/api/access/datafile/3492)
+* [GN&C Fault Protection Fundamentals](https://d2pn8kiwq2w21t.cloudfront.net/documents/GNC_Fault_Protection_Fundamentals.pdf)
 > As software becomes more and more integrated in our daily lives, we
 > need, more than ever, for the software we write to work reliably in a
 > wide range of conditions--even, and especially, in unexpected
