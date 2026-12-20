@@ -20,3 +20,40 @@ Optionally, to download specific topics specify their directories as arguments:
 ```bash
 $ ./scripts/download.sh android concurrency
 ```
+
+## PDF link verification
+
+The Lychee workflow also checks the signatures of expected remote PDFs.
+For pull requests and pushes, it reuses the new/modified link targets selected
+by the changed-link checker. The scheduled and manually dispatched audit
+checks the full Markdown corpus.
+
+URLs whose decoded path ends in `.pdf` (case-insensitive) are expected to
+return PDF bytes. For an extensionless direct PDF URL, add the exact URL to
+`scripts/pdf_link_targets.txt`, one per line. Do not list abstract or other
+landing pages there. Editing this list triggers checks of all listed URLs;
+the full audit includes them too. URL fragments are ignored and queries are
+preserved.
+
+The checker requests bytes 0–4 and reads only the first five response bytes,
+even if a server ignores the Range header. It verifies the `%PDF-` signature
+rather than relying on Content-Type or HTTP success alone. It follows at most
+five redirects, uses a 10-second socket timeout and retries unavailable
+targets once. A format mismatch and an unavailable target both fail the
+check, but are reported separately. This is a signature check, not a
+complete PDF validation or verification of the paper's identity.
+
+To test locally (no external requests):
+
+```sh
+python3 scripts/test_check_pdf_links.py
+```
+
+To check all expected PDFs using Lychee's extracted Markdown links:
+
+```sh
+lychee --dump --no-progress -- '**/*.md' > /tmp/pwl-links.txt
+python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
+  --expected-file scripts/pdf_link_targets.txt --include-expected \
+  --report /tmp/pwl-pdf-report.md
+```
