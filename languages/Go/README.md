@@ -1,3 +1,3 @@
 # Go
 
-* [Go Lang Original Paper](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.138.6297&rep=rep1&type=pdf)
+* [Go at Google: Language Design in the Service of Software Engineering](https://go.dev/talks/2012/splash.article) by Rob Pike (2012)

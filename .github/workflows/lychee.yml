@@ -2,26 +2,127 @@ name: lychee
 
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   links:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-    - name: Link Checker
-      uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411 # master
-      #env:
-      #  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-      with:
-        args: --verbose --max-retries 4 --no-progress '**/*.md'
+      # The pinned action installs Lychee in PATH; the version invocation does
+      # not check any links. Reuse that binary for extraction and validation.
+      - name: Install pinned Lychee
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        with:
+          lycheeVersion: v0.23.0
+          args: --version
+          failIfEmpty: false
+          jobSummary: false
+          checkbox: false
 
-    - name: Create Issue From File
-      uses: peter-evans/create-issue-from-file@433e51abf769039ee20ba1293a088ca19d573b7f # v4
-      with:
-        title: Link Checker Report
-        content-filepath: ./lychee/out.md
-        labels: report, automated issue
+      - name: Test changed-link selection
+        run: |
+          lychee --version
+          python3 scripts/test_changed_markdown_links.py
+
+      - name: Select new and modified Markdown link targets
+        id: targets
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Checkout uses GitHub's synthetic merge commit. Its first parent
+            # is the actual base of this tree, even if the event SHA is stale.
+            # Fail rather than silently compare the PR head's own last commit.
+            git rev-parse --verify 'HEAD^2^{commit}' >/dev/null
+            BASE_SHA=HEAD^1
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            args+=(--allow-missing-base)
+          fi
+          python3 scripts/changed_markdown_links.py --base "$BASE_SHA" \
+            --output "$RUNNER_TEMP/changed-links.md" "${args[@]}"
+          if [[ -s "$RUNNER_TEMP/changed-links.md" ]]; then
+            echo "has_links=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new or modified link targets; skipping link check."
+            echo "has_links=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check new and modified Markdown links
+        if: steps.targets.outputs.has_links == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/changed-link-report.md"
+          status=0
+          lychee --verbose --max-retries 4 --no-progress --format markdown \
+            --mode task --output "$report" -- "$RUNNER_TEMP/changed-links.md" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report"
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+  audit:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check all Markdown links
+        id: lychee
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        with:
+          args: --verbose --max-retries 4 --no-progress '**/*.md'
+
+      - name: Prepare link failure report
+        id: report
+        if: ${{ failure() && steps.lychee.outputs.exit_code != '' && steps.lychee.outputs.exit_code != '0' && hashFiles('lychee/out.md') != '' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          # Keep the failure summary and errors; the complete output, including
+          # successful redirects, remains available in the workflow summary.
+          report = Path("lychee/out.md").read_text(encoding="utf-8")
+          report = report.split("\n## Redirects per input", 1)[0].rstrip()
+          if len(report.encode("utf-8")) > 60000:
+              report = report.encode("utf-8")[:60000].decode("utf-8", errors="ignore")
+              report = report.rsplit("\n", 1)[0] + "\n\nReport truncated; see the full workflow output."
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          Path("lychee/issue.md").write_text(
+              f"{report}\n\n[Full workflow output]({run_url})\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Create Issue From File
+        if: ${{ failure() && steps.report.outcome == 'success' }}
+        uses: peter-evans/create-issue-from-file@433e51abf769039ee20ba1293a088ca19d573b7f
+        with:
+          title: Link Checker Report
+          content-filepath: ./lychee/issue.md
+          labels: report, automated issue
