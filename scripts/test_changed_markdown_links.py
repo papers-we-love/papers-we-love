@@ -77,6 +77,40 @@ class GitSelectionTests(GitFixture):
             "README.md": {"https://example.invalid/one"},
         })
 
+    def test_pr_merge_parent_ignores_links_already_changed_on_main(self):
+        self.put("README.md", "http://example.invalid/already-on-main\n")
+        stale_base = self.commit()
+        git(self.root, "branch", "-M", "main")
+        git(self.root, "checkout", "-qb", "pr")
+        self.put("scripts/tool.sh", "#!/bin/bash\n")
+        self.commit()
+
+        # Main advances after the PR opens, while its event base SHA is stale.
+        git(self.root, "checkout", "-q", "main")
+        self.put("README.md", "https://example.invalid/already-on-main\n")
+        actual_base = self.commit()
+        git(self.root, "merge", "--no-ff", "--no-edit", "pr")
+
+        self.assertEqual(select_links(self.root, stale_base, fixture_extract), {
+            "README.md": {"https://example.invalid/already-on-main"},
+        })
+        parent = base_tree(self.root, "HEAD^1", False)
+        self.assertEqual(parent, actual_base)
+        self.assertEqual(select_links(self.root, parent, fixture_extract), {})
+
+        # A later PR update introduces a real link, which must still be checked.
+        previous_merge = git(self.root, "rev-parse", "HEAD").strip().decode("ascii")
+        git(self.root, "checkout", "-q", "pr")
+        self.put("topic/README.md", "https://example.invalid/new-paper\n")
+        self.commit()
+        git(self.root, "checkout", "-q", "main")
+        git(self.root, "merge", "--no-ff", "--no-edit", "pr")
+        parent = base_tree(self.root, "HEAD^1", False)
+        self.assertEqual(parent, previous_merge)
+        self.assertEqual(select_links(self.root, parent, fixture_extract), {
+            "topic/README.md": {"https://example.invalid/new-paper"},
+        })
+
     def test_no_changes_and_deduplicated_output(self):
         self.put("README.md", "https://example.invalid/one\n")
         base = self.commit()
