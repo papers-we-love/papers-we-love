@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 from urllib.parse import urljoin
@@ -94,24 +95,26 @@ class GitSelectionTests(GitFixture):
 class LycheeExtractionTests(GitFixture):
     # Reuse the temporary Git fixture, but verify Lychee's real parser, not a regex.
     def test_reference_definition_and_roundtrip(self):
-        self.put("topic with spaces/README.md", """[Existing](https://old.invalid/broken)
+        # Lychee deliberately excludes RFC 2606 reserved example domains.
+        # These non-reserved fixture hosts are never contacted by --dump.
+        self.put("topic with spaces/README.md", """[Existing](https://pwl-fixture.net/broken)
 
 [Paper][paper]
 
-[paper]: https://old.invalid/replaced
+[paper]: https://pwl-fixture.net/replaced
 """)
         base = self.commit()
-        self.put("topic with spaces/README.md", """[Renamed label](https://old.invalid/broken)
+        self.put("topic with spaces/README.md", """[Renamed label](https://pwl-fixture.net/broken)
 
 [Paper][paper]
 
 [Local](<local paper.pdf>)
 
-[paper]: <https://example.invalid/file_(1).pdf?x=1&y=2#page=3>
+[paper]: <https://pwl-fixture.net/file_(1).pdf?x=1&y=2#page=3>
 """)
         self.commit()
         expected = {
-            "https://example.invalid/file_(1).pdf?x=1&y=2#page=3",
+            "https://pwl-fixture.net/file_(1).pdf?x=1&y=2#page=3",
             (self.root / "topic with spaces/local paper.pdf").as_uri(),
         }
         selected = select_links(self.root, base)
@@ -119,6 +122,18 @@ class LycheeExtractionTests(GitFixture):
         output = self.root / "targets.md"
         write_links(output, selected)
         self.assertEqual(extract_urls(self.root, "targets.md", output.read_bytes()), expected)
+
+    def test_generated_input_checks_local_targets_offline(self):
+        self.put("paper.pdf", "fixture")
+        output = self.root / "targets.md"
+        for target, expected in (("paper.pdf", 0), ("missing.pdf", 2)):
+            with self.subTest(target=target):
+                write_links(output, {"README.md": {(self.root / target).as_uri()}})
+                result = subprocess.run(
+                    ["lychee", "--offline", "--no-progress", "--", str(output)],
+                    cwd=self.root, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
