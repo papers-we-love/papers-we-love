@@ -24,7 +24,7 @@
 
   Discusses the role of E8 & Leech lattices in optimal codes for mathematically-ideal compression. Ikosahedrons, a tool in this investigation, are also presented.
 
-* [Some Underlying Geometric Notions](https://web.archive.org/web/20251226011220/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) by Hatcher
+* [Some Underlying Geometric Notions](https://people.maths.ox.ac.uk/~joyce/Nairobi2019/Hatcher.pdf#page=10) by Hatcher
 
   High-Level survey which relates disparate topics, e.g. Platonic solids (A-D-E), Milnor’s exceptional fibre, and algebra.
 
