@@ -40,12 +40,18 @@ jobs:
       - name: Select new and modified Markdown link targets
         id: targets
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.before }}
         shell: bash
         run: |
           set -euo pipefail
           args=()
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Checkout uses GitHub's synthetic merge commit. Its first parent
+            # is the actual base of this tree, even if the event SHA is stale.
+            # Fail rather than silently compare the PR head's own last commit.
+            git rev-parse --verify 'HEAD^2^{commit}' >/dev/null
+            BASE_SHA=HEAD^1
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
             args+=(--allow-missing-base)
           fi
           python3 scripts/changed_markdown_links.py --base "$BASE_SHA" \
