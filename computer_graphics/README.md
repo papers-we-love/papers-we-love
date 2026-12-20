@@ -50,10 +50,10 @@ This is a really great paper that is both complex and straightforward. This pape
 
 ### Shape grammars
 
-* [Shape Grammars and the Generative Specification of Painting and Sculpture](http://shapegrammar.org/ifip/SGBestPapers72.pdf)
+* [Shape Grammars and the Generative Specification of Painting and Sculpture](https://web.archive.org/web/20180921053032/http://www.shapegrammar.org:80/ifip/SGBestPapers72.pdf)
   - A seminal paper that lead to many interesting applications in
     graphics as well as more broadly in design; see also the
-    bibliography at [shapegrammar.org](http://shapegrammar.org/).
+    [supplemental readings for George Stiny's MIT course](https://ocw.mit.edu/courses/4-540-introduction-to-shape-grammars-i-fall-2018/pages/lecture-slides-and-supplemental-readings/).
 
 ### Simulating Ocean Water
 
