@@ -82,10 +82,32 @@ jobs:
         with:
           args: --verbose --max-retries 4 --no-progress '**/*.md'
 
-      - name: Create Issue From File
+      - name: Prepare link failure report
+        id: report
         if: ${{ failure() && steps.lychee.outputs.exit_code != '' && steps.lychee.outputs.exit_code != '0' && hashFiles('lychee/out.md') != '' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          # Keep the failure summary and errors; the complete output, including
+          # successful redirects, remains available in the workflow summary.
+          report = Path("lychee/out.md").read_text(encoding="utf-8")
+          report = report.split("\n## Redirects per input", 1)[0].rstrip()
+          if len(report.encode("utf-8")) > 60000:
+              report = report.encode("utf-8")[:60000].decode("utf-8", errors="ignore")
+              report = report.rsplit("\n", 1)[0] + "\n\nReport truncated; see the full workflow output."
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          Path("lychee/issue.md").write_text(
+              f"{report}\n\n[Full workflow output]({run_url})\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Create Issue From File
+        if: ${{ failure() && steps.report.outcome == 'success' }}
         uses: peter-evans/create-issue-from-file@433e51abf769039ee20ba1293a088ca19d573b7f
         with:
           title: Link Checker Report
-          content-filepath: ./lychee/out.md
+          content-filepath: ./lychee/issue.md
           labels: report, automated issue
