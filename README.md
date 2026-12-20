@@ -1,8 +1,8 @@
-## ![Papers We Love](http://paperswelove.org/images/logo-top.svg)
+## ![Papers We Love](https://paperswelove.org/images/logo-top.svg)
 
  [![Discord](https://img.shields.io/static/v1?label=Discord&message=join%20us!&color=mediumslateblue)](https://discord.gg/Tu2VynkRWV)
 
-**Papers We Love** (*PWL*) is a community built around reading, discussing and learning more about academic computer science papers. This repository serves as a directory of some of the best papers the community can find, bringing together documents scattered across the web. You can also visit the [Papers We Love site](http://paperswelove.org/) for more info.
+**Papers We Love** (*PWL*) is a community built around reading, discussing and learning more about academic computer science papers. This repository serves as a directory of some of the best papers the community can find, bringing together documents scattered across the web. You can also visit the [Papers We Love site](https://paperswelove.org/) for more info.
 
 Due to [licenses](https://github.com/papers-we-love/papers-we-love/blob/main/.github/CONTRIBUTING.md#respect-content-licenses) we cannot always host the papers themselves (when we do, you will see a :scroll: emoji next to its title in the directory README) but we can provide links to their locations.
 
@@ -26,18 +26,18 @@ We're looking for pull requests related to papers we should add, better organiza
 
 * [2 Minute Papers](https://www.youtube.com/user/keeroyz)
 * [alphaXiv](https://www.alphaxiv.org/) (Adds a discussion layer; replace "arxiv" with "alphaxiv" in an arXiv paper URL)
-* [arXiv Paper Repository](http://arxiv.org/)
+* [arXiv Paper Repository](https://arxiv.org/)
 * [Bell System Technical Journal, 1922-1983](https://archive.org/details/bstj-archives)
 * [Best Paper Awards in Computer Science](http://jeffhuang.com/best_paper_awards.html)
 * [cat-v.org](http://doc.cat-v.org/)
 * [eugeneyan/applied-ml GitHub repository](https://github.com/eugeneyan/applied-ml)
 * [Facebook](https://research.facebook.com/publications/)
 * [Functional Programming Books Review](http://alexott.net/en/fp/books/)
-* [Google Scholar](http://scholar.google.com/citations?view_op=top_venues&hl=en&vq=eng) (choose a subcategory)
-* [Gradual Typing Bibliography](http://samth.github.io/gradual-typing-bib/)
+* [Google Scholar](https://scholar.google.com/citations?view_op=top_venues&hl=en&vq=eng) (choose a subcategory)
+* [Gradual Typing Bibliography](https://samth.github.io/gradual-typing-bib/)
 * [Lobste.rs tagged as PDF](https://lobste.rs/t/pdf)
 * [Microsoft Research](https://www.microsoft.com/en-us/research/publications/)
-* [MIT's Artificial Intelligence Lab Publications](http://dspace.mit.edu/handle/1721.1/39813)
+* [MIT's Artificial Intelligence Lab Publications](https://dspace.mit.edu/handle/1721.1/39813)
 * [MIT's Distributed System's Reading Group](http://dsrg.pdos.csail.mit.edu/)
 * [netlib](http://www.netlib.org/)
 * [Readings in Distributed Systems](http://christophermeiklejohn.com/distributed/systems/2013/07/12/readings-in-distributed-systems.html)
@@ -45,7 +45,7 @@ We're looking for pull requests related to papers we should add, better organiza
 * [SciRate](https://scirate.com/)
 * [Security Data Science Papers](http://www.covert.io/the-definitive-security-datascience-and-machinelearning-guide/)
 * [Services Engineering Reading List](https://github.com/mmcgrana/services-engineering)
-* [The Morning Paper](http://blog.acolyer.org/)
+* [The Morning Paper](https://blog.acolyer.org/)
 * [y-archive](http://yarchive.net/comp/index.html)
 
 Please check out our [wiki-page](https://github.com/papers-we-love/papers-we-love/wiki/Other-Good-Sources-of-Reading-Material) for links to blogs, books, exchanges that are worth a good read.
