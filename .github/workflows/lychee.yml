@@ -21,49 +21,58 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Select changed Markdown files
-        id: markdown
+      # The pinned action installs Lychee in PATH; the version invocation does
+      # not check any links. Reuse that binary for extraction and validation.
+      - name: Install pinned Lychee
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        with:
+          lycheeVersion: v0.23.0
+          args: --version
+          failIfEmpty: false
+          jobSummary: false
+          checkbox: false
+
+      - name: Test changed-link selection
+        run: |
+          lychee --version
+          python3 scripts/test_changed_markdown_links.py
+
+      - name: Select new and modified Markdown link targets
+        id: targets
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
           set -euo pipefail
-          changed="$RUNNER_TEMP/changed-markdown"
-          if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
-            git diff --name-only --diff-filter=ACMRT -z "$BASE_SHA" HEAD -- '*.md' > "$changed"
-          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            # A new branch or force push may not have a reachable previous commit.
-            git ls-files -z -- '*.md' > "$changed"
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            args+=(--allow-missing-base)
+          fi
+          python3 scripts/changed_markdown_links.py --base "$BASE_SHA" \
+            --output "$RUNNER_TEMP/changed-links.md" "${args[@]}"
+          if [[ -s "$RUNNER_TEMP/changed-links.md" ]]; then
+            echo "has_links=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Cannot find the pull request base commit." >&2
-            exit 1
+            echo "No new or modified link targets; skipping link check."
+            echo "has_links=false" >> "$GITHUB_OUTPUT"
           fi
 
-          files=()
-          while IFS= read -r -d '' file; do
-            if [[ -f "$file" && ! -L "$file" ]]; then
-              files+=("./$file")
-            fi
-          done < "$changed"
-
-          if (( ${#files[@]} == 0 )); then
-            echo "No changed Markdown files; skipping link check."
-            echo "has_files=false" >> "$GITHUB_OUTPUT"
-          else
-            # The pinned lychee action evaluates its args in Bash. Quote every
-            # path, including whitespace and shell metacharacters, as one argument.
-            printf -v args '%q ' "${files[@]}"
-            printf 'has_files=true\nargs=%s\n' "$args" >> "$GITHUB_OUTPUT"
+      - name: Check new and modified Markdown links
+        if: steps.targets.outputs.has_links == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/changed-link-report.md"
+          status=0
+          lychee --verbose --max-retries 4 --no-progress --format markdown \
+            --mode task --output "$report" -- "$RUNNER_TEMP/changed-links.md" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report"
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
-
-      - name: Check changed Markdown links
-        if: steps.markdown.outputs.has_files == 'true'
-        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
-        with:
-          args: >-
-            --verbose --max-retries 4 --no-progress --
-            ${{ steps.markdown.outputs.args }}
-          failIfEmpty: false
+          exit "$status"
 
   audit:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
