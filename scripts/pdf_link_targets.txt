@@ -1,0 +1,3 @@
+# One exact HTTP(S) URL per line for extensionless links known to return PDFs.
+# Only use for direct PDF representations, not publisher/abstract landing pages.
+# Ordinary .pdf paths are detected automatically. Fragments are ignored.
