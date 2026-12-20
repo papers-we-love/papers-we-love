@@ -4,10 +4,11 @@
 command -v wget > /dev/null 2>&1 || { echo "Error: wget not installed." ; exit 1 ; }
 command -v grep > /dev/null 2>&1 || { echo "Error: grep not installed." ; exit 1 ; }
 command -v mktemp > /dev/null 2>&1 || { echo "Error: mktemp not installed." ; exit 1 ; }
+command -v link > /dev/null 2>&1 || { echo "Error: link not installed." ; exit 1 ; }
 
 # Percent-decode a URL component like Wget:
 # - %XX (hex) is decoded to its byte, except NUL/control bytes (0x00-0x1F, 0x7F)
-#   and '/' (%2F/%2f) which remain percent-encoded.
+#   and '/' (%2F/%2f) which remain percent-encoded with uppercase hex digits.
 # - literal '/' in query strings (escape_slash=1) is escaped as %2F.
 _decode_url_component() {
     local input="$1"
@@ -22,7 +23,9 @@ _decode_url_component() {
             if [[ "${hex}" =~ ^[0-9A-Fa-f]{2}$ ]]; then
                 local val=$((16#${hex}))
                 if (( val <= 0x1f || val == 0x7f || val == 0x2f )); then
-                    out+="%${hex}"
+                    local escaped
+                    printf -v escaped '%%%02X' "${val}"
+                    out+="${escaped}"
                 else
                     local decoded_char
                     printf -v decoded_char "\\x${hex}"
@@ -56,7 +59,8 @@ _url_to_filename() {
     local decoded_path
     decoded_path=$(_decode_url_component "${file_part}" 0)
 
-    if [[ -n "${query_part}" ]]; then
+    # Wget preserves an explicitly present '?' even when the query is empty.
+    if [[ "${no_frag}" == *"?"* ]]; then
         local decoded_query
         decoded_query=$(_decode_url_component "${query_part}" 1)
         printf '%s?%s' "${decoded_path}" "${decoded_query}"
@@ -65,21 +69,13 @@ _url_to_filename() {
     fi
 }
 
-# Atomically publish tmp_file to out_file without clobbering any existing file,
-# directory, or symlink (using GNU `ln -T` when available).
+# Atomically publish to the exact destination. Unlike ln, the link utility
+# calls link(2) without treating an existing directory as a destination folder.
+# Both paths are local basenames; prefix ./ to protect leading-dash filenames.
 _publish_file() {
     local tmp_file="$1"
     local out_file="$2"
-    if ln -T -- "${tmp_file}" "${out_file}" 2>/dev/null; then
-        return 0
-    fi
-    if ln --version >/dev/null 2>&1; then
-        return 1
-    fi
-    if [[ -e "${out_file}" || -L "${out_file}" ]]; then
-        return 1
-    fi
-    ln -- "${tmp_file}" "${out_file}" 2>/dev/null
+    link "./${tmp_file}" "./${out_file}" 2>/dev/null
 }
 
 # Recursively traverse directories in repo scraping markdown file for URLs
