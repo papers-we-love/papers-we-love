@@ -21,10 +21,14 @@ WORK_DIR="${TMP_ROOT}/work"
 RACE_DIR="${TMP_ROOT}/race"
 SYMLINK_RACE_DIR="${TMP_ROOT}/symlink_race"
 SYMLINK_TARGET_DIR="${TMP_ROOT}/symlink_target"
+BOUNDARY_DIR="${TMP_ROOT}/publication_boundary"
+BOUNDARY_TARGET="${TMP_ROOT}/publication_target"
+SHIM_DIR="${TMP_ROOT}/bin"
 LOG_FILE="${TMP_ROOT}/requests.log"
 RACE_SIGNAL="${TMP_ROOT}/slow_started"
 SYMLINK_SIGNAL="${TMP_ROOT}/symlink_slow_started"
-mkdir -p "${WORK_DIR}/nested" "${RACE_DIR}" "${SYMLINK_RACE_DIR}" "${SYMLINK_TARGET_DIR}"
+mkdir -p "${WORK_DIR}/nested" "${RACE_DIR}" "${SYMLINK_RACE_DIR}" "${SYMLINK_TARGET_DIR}" \
+    "${BOUNDARY_DIR}" "${BOUNDARY_TARGET}" "${SHIM_DIR}"
 
 PORT=$(python3 -c '
 import socket
@@ -57,6 +61,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = b"%PDF-1.4\n%encoded-brackets\n"
         elif self.path == "/file%00.pdf":
             body = b"%PDF-1.4\n%nul-byte\n"
+        elif self.path.lower() == "/escaped%2f.pdf":
+            body = b"%PDF-1.4\n%encoded-slash\n"
+        elif self.path.lower() == "/encoded%0a.pdf":
+            body = b"%PDF-1.4\n%encoded-control\n"
+        elif self.path == "/empty.pdf?":
+            body = b"%PDF-1.4\n%empty-query\n"
+        elif self.path == "/empty.pdf":
+            body = b"%PDF-1.4\n%no-query\n"
+        elif self.path.lower() == "/query.pdf?file=%2f":
+            body = b"%PDF-1.4\n%encoded-query-slash\n"
         elif self.path == "/frag.pdf":
             body = b"%PDF-1.4\n%fragment\n"
         elif self.path == "/-dash.pdf":
@@ -81,6 +95,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             symlink_signal.write_text("started", encoding="utf-8")
             time.sleep(0.5)
             body = b"%PDF-1.4\n%SYMLINK_RACE\n"
+        elif self.path == "/boundary.pdf":
+            body = b"%PDF-1.4\n%PUBLICATION_BOUNDARY\n"
         elif self.path == "/not_a_pdf.pdf":
             body = b"<html><body>Not a PDF</body></html>"
         else:
@@ -115,6 +131,14 @@ cat > "${WORK_DIR}/README.md" <<EOF
 - [EncodedSpace](http://127.0.0.1:${PORT}/A%20B.pdf)
 - [EncodedBrackets](http://127.0.0.1:${PORT}/Sys%5B1980%5D.pdf)
 - [NulByte](http://127.0.0.1:${PORT}/file%00.pdf)
+- [LowercaseSlash](http://127.0.0.1:${PORT}/escaped%2f.pdf)
+- [UppercaseSlash](http://127.0.0.1:${PORT}/escaped%2F.pdf)
+- [LowercaseControl](http://127.0.0.1:${PORT}/encoded%0a.pdf)
+- [UppercaseControl](http://127.0.0.1:${PORT}/encoded%0A.pdf)
+- [EmptyQuery](http://127.0.0.1:${PORT}/empty.pdf?)
+- [NoQuery](http://127.0.0.1:${PORT}/empty.pdf)
+- [LowercaseQuerySlash](http://127.0.0.1:${PORT}/query.pdf?file=%2f)
+- [UppercaseQuerySlash](http://127.0.0.1:${PORT}/query.pdf?file=%2F)
 - [Fragment](http://127.0.0.1:${PORT}/frag.pdf#page=2)
 - [Dash](http://127.0.0.1:${PORT}/-dash.pdf)
 - [Query1](http://127.0.0.1:${PORT}/download.pdf?id=1)
@@ -138,6 +162,22 @@ EOF
 [[ -f "${WORK_DIR}/Sys[1980].pdf" ]]
 [[ -f "${WORK_DIR}/file%00.pdf" ]]
 [[ ! -e "${WORK_DIR}/file" ]]
+[[ -f "${WORK_DIR}/empty.pdf?" && -f "${WORK_DIR}/empty.pdf" ]]
+grep -q '%empty-query' "${WORK_DIR}/empty.pdf?"
+grep -q '%no-query' "${WORK_DIR}/empty.pdf"
+# Inspect actual directory entry spellings, also on case-insensitive macOS volumes.
+python3 - "${WORK_DIR}" <<'PY'
+import pathlib
+import sys
+
+names = {p.name for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_file()}
+assert {"escaped%2F.pdf", "encoded%0A.pdf", "query.pdf?file=%2F"} <= names, names
+assert {"escaped%2f.pdf", "encoded%0a.pdf", "query.pdf?file=%2f"}.isdisjoint(names), names
+PY
+# Equivalent escape spellings must not cause a second download.
+[[ "$(grep -ci '^/escaped%2f\.pdf$' "${LOG_FILE}")" -eq 1 ]]
+[[ "$(grep -ci '^/encoded%0a\.pdf$' "${LOG_FILE}")" -eq 1 ]]
+[[ "$(grep -ci '^/query\.pdf?file=%2f$' "${LOG_FILE}")" -eq 1 ]]
 [[ -f "${WORK_DIR}/frag.pdf" ]]
 [[ ! -e "${WORK_DIR}/frag.pdf#page=2" ]]
 [[ -f "${WORK_DIR}/-dash.pdf" ]]
@@ -203,7 +243,38 @@ wait "${SYM_PID}"
 [[ -z "$(find "${SYMLINK_TARGET_DIR}" -mindepth 1)" ]]
 [[ -z "$(find "${SYMLINK_RACE_DIR}" -name '.pwl_download.*' -o -name '*.part')" ]]
 
-# 5. Exit status propagation: nonexistent directory must fail and not print done.
+# 5. Deterministic publication race: inject a symlink immediately before the
+# hard-link operation, not merely during the download. Emulate BSD ln (no -T
+# or --version) so the old check-then-ln fallback is exercised on Linux too.
+cat > "${SHIM_DIR}/link" <<'SH'
+#!/bin/bash
+set -euo pipefail
+if [[ "${0##*/}" == ln ]]; then
+    case "$1" in
+        -T|--version) exit 1 ;;
+        --) shift ;;
+    esac
+fi
+[[ "$#" -eq 2 && "${2##*/}" == boundary.pdf ]]
+"${PWL_REAL_LN}" -s "${PWL_BOUNDARY_TARGET}" "$2"
+if [[ "${0##*/}" == ln ]]; then
+    exec "${PWL_REAL_LN}" "$@"
+fi
+exec "${PWL_REAL_LINK}" "$@"
+SH
+cp "${SHIM_DIR}/link" "${SHIM_DIR}/ln"
+chmod +x "${SHIM_DIR}/link" "${SHIM_DIR}/ln"
+cat > "${BOUNDARY_DIR}/README.md" <<EOF
+- [Boundary](http://127.0.0.1:${PORT}/boundary.pdf)
+EOF
+PWL_REAL_LN="$(command -v ln)" PWL_REAL_LINK="$(command -v link)" \
+    PWL_BOUNDARY_TARGET="${BOUNDARY_TARGET}" PATH="${SHIM_DIR}:${PATH}" \
+    "${DOWNLOAD_SH}" "${BOUNDARY_DIR}" >/dev/null 2>&1
+[[ -L "${BOUNDARY_DIR}/boundary.pdf" ]]
+[[ -z "$(find "${BOUNDARY_TARGET}" -mindepth 1)" ]]
+[[ -z "$(find "${BOUNDARY_DIR}" -name '.pwl_download.*' -o -name '*.part')" ]]
+
+# 6. Exit status propagation: nonexistent directory must fail and not print done.
 set +e
 ERR_OUT="$("${DOWNLOAD_SH}" "${TMP_ROOT}/does_not_exist" 2>&1)"
 ERR_RC=$?
