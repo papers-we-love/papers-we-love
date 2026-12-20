@@ -24,7 +24,7 @@
 
   Discusses the role of E8 & Leech lattices in optimal codes for mathematically-ideal compression. Ikosahedrons, a tool in this investigation, are also presented.
 
-* [Some Underlying Geometric Notions](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) by Hatcher
+* [Some Underlying Geometric Notions](https://people.maths.ox.ac.uk/~joyce/Nairobi2019/Hatcher.pdf#page=10) by Hatcher
 
   High-Level survey which relates disparate topics, e.g. Platonic solids (A-D-E), Milnor’s exceptional fibre, and algebra.
 
@@ -35,7 +35,7 @@
 
 ### Topology
 
-* [Topology of Numbers](https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf) by hatcher
+* [Topology of Numbers](https://web.archive.org/web/20251230161045/https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf) by hatcher
 
 * [Applied Algebraic Topology and Sensor Networks](https://www.math.upenn.edu/~ghrist/preprints/ATSN.pdf) by Robert Ghrist
 

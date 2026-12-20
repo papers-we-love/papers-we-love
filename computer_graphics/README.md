@@ -57,7 +57,7 @@ This is a really great paper that is both complex and straightforward. This pape
 
 ### Simulating Ocean Water
 
-* [Simulating Ocean Water](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.161.9102&rep=rep1&type=pdf)
+* [Simulating Ocean Water](https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2004.pdf)
   - Seminal paper on water surface simulation and rendering.
  
 
