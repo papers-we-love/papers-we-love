@@ -14,7 +14,7 @@
 
 * [Cassandra - A Decentralized Structured Storage System](https://www.cs.cornell.edu/courses/cs6460/2011sp/papers/cassandra-ladis09.pdf)
 
-* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](https://users.soe.ucsc.edu/~elm/Papers/sc06.pdf)
+* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](https://ceph.io/assets/pdfs/weil-crush-sc06.pdf)
 
 * [Don’t Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS](http://www.cs.cmu.edu/~dga/papers/cops-sosp2011.pdf)
 
