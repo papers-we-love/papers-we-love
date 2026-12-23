@@ -72,9 +72,10 @@ jobs:
             echo "No new or modified link targets; skipping link check."
             echo "has_links=false" >> "$GITHUB_OUTPUT"
           fi
-          # Check explicit PDF declarations even if no Markdown link changed.
+          # Check explicit PDF declarations and baseline entries even if no
+          # Markdown link changed.
           if git rev-parse --verify --end-of-options "${BASE_SHA}^{commit}" >/dev/null 2>&1 &&
-             git diff --quiet "$BASE_SHA" HEAD -- scripts/pdf_link_targets.txt; then
+             git diff --quiet "$BASE_SHA" HEAD -- scripts/pdf_link_targets.txt scripts/link_baseline.txt; then
             echo "check_explicit=false" >> "$GITHUB_OUTPUT"
           else
             echo "check_explicit=true" >> "$GITHUB_OUTPUT"
@@ -107,12 +108,13 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$CHECK_EXPLICIT" == true ]]; then
-            args+=(--include-expected)
+            args+=(--include-expected --include-baseline)
           fi
           report="$RUNNER_TEMP/pdf-link-report.md"
           status=0
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/changed-links.md" \
-            --expected-file scripts/pdf_link_targets.txt --report "$report" "${args[@]}" || status=$?
+            --expected-file scripts/pdf_link_targets.txt --baseline scripts/link_baseline.txt \
+            --report "$report" "${args[@]}" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -151,7 +153,7 @@ jobs:
           if [[ "$SCOPE" == full ]]; then
             echo "Running full PDF preview."
             sources=('**/*.md')
-            args+=(--include-expected)
+            args+=(--include-expected --report-unused-baseline)
           else
             # An audit request on a non-default branch defaults to a
             # read-only smoke test, never to the issue-writing audit.
@@ -171,7 +173,8 @@ jobs:
           report="$RUNNER_TEMP/pdf-preview-report.md"
           status=0
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/preview-links.txt" \
-            --expected-file scripts/pdf_link_targets.txt --report "$report" "${args[@]}" || status=$?
+            --expected-file scripts/pdf_link_targets.txt --baseline scripts/link_baseline.txt \
+            --report "$report" "${args[@]}" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -205,10 +208,13 @@ jobs:
           lychee --dump --no-progress -- '**/*.md' > "$RUNNER_TEMP/all-links.txt"
           report="$RUNNER_TEMP/pdf-link-report.md"
           status=0
-          # The audit also reports targets that gave no definite answer;
-          # pull request and push checks only warn about them.
+          # The audit also fails on targets that gave no definite answer,
+          # unless the baseline lists them; pull request and push checks
+          # only warn about them. The input holds every link, so a baseline
+          # entry that matches none of them is reported, not probed.
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/all-links.txt" \
             --expected-file scripts/pdf_link_targets.txt --include-expected \
+            --baseline scripts/link_baseline.txt --report-unused-baseline \
             --fail-on-unverifiable --report "$report" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"

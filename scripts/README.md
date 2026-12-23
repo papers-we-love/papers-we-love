@@ -57,10 +57,54 @@ Every target gets one of three verdicts:
 An unverifiable target is often a host that refuses automated clients or
 GitHub's runners while the link works in a browser, so it does not block a
 pull request. It is listed in the workflow summary; open the link by hand
-before merging. The scheduled audit passes `--fail-on-unverifiable`, so its
-issue lists these targets too. The manual previews only warn. The audit issue
-preserves both the Lychee and PDF failure summaries when truncating large
-reports.
+before merging. The scheduled audit passes `--fail-on-unverifiable`, so it
+fails on these targets unless the baseline lists them. The manual previews
+only warn. The audit issue preserves both the Lychee and PDF failure
+summaries when truncating large reports.
+
+### Baseline of unverifiable links
+
+`scripts/link_baseline.txt` records links that CI cannot verify although
+they work for readers. Each entry is one line: the URL, the date it was
+added and the reason.
+
+```
+https://example.org/paper.pdf 2026-12-23 returns 403 to GitHub runners; opens in a browser
+```
+
+- Open the link by hand before listing it. Prefer replacing a link with a
+  copy that CI can verify.
+- An entry covers one URL, not other links on the same host. Scheme and
+  host match in any case and a default port is ignored; the path and query
+  must match exactly, and `http` and `https` are different URLs.
+- An entry only excuses an unverifiable result. A listed link that returns
+  HTTP 404 or 410, or a non-PDF response, still fails every check.
+- Listed targets that are still unverifiable are counted in the summary
+  (`2 unverifiable (1 in the baseline)`) and not listed again.
+
+The report's `### Baseline entries to review` section names entries that no
+longer describe their target. These reminders do not fail a check:
+
+- Now verified. On GitHub Actions the advice is to remove the entry. On any
+  other network a listed link is expected to verify, so the advice is to
+  keep it unless CI verifies it too.
+- Now broken: replace the link and remove the entry.
+- Listed for more than 365 days: check the link from another network, since
+  a dead host can look like a blocked one.
+- Not linked from any checked file: remove the entry. Only the audit and the
+  `full` preview report this, because only they read every link. They do
+  not probe such an entry, so a link that no README contains cannot fail
+  the audit.
+
+Editing the baseline checks every expected PDF it lists, so a pull request
+that adds an entry shows that link's current state.
+The file is malformed if a line lacks a field, has an invalid date or
+repeats a URL; the checker then stops with a usage error before making any
+request.
+
+To see what the baseline hides, run the full check locally without
+`--baseline` (see below); results from a home or office network often
+differ from a runner's.
 
 Each target gets at most three attempts. Transient failures are retried:
 timeouts and other network errors, HTTP 408, 425, 429, 500, 502, 503 and
@@ -109,6 +153,18 @@ lychee --dump --no-progress -- '**/*.md' > /tmp/pwl-links.txt
 python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
   --expected-file scripts/pdf_link_targets.txt --include-expected \
   --report /tmp/pwl-pdf-report.md
+```
+
+Add `--baseline scripts/link_baseline.txt --report-unused-baseline
+--fail-on-unverifiable` to run the audit's check. The verdict is your
+network's, not a runner's: listed links that verify for you are reported as
+"verified from this network", which is no reason to remove their entries.
+
+```sh
+python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
+  --expected-file scripts/pdf_link_targets.txt --include-expected \
+  --baseline scripts/link_baseline.txt --report-unused-baseline \
+  --fail-on-unverifiable --report /tmp/pwl-pdf-report.md
 ```
 
 ### GitHub Actions preview
