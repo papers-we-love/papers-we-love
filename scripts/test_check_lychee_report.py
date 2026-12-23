@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from check_lychee_report import Failure, exit_code, failures, report, verdict
+from check_lychee_report import Failure, annotations, exit_code, failures, report, verdict
 from check_pdf_links import BASELINE_MAX_AGE_DAYS, parse_baseline
 
 
@@ -279,6 +279,43 @@ class ReportTests(unittest.TestCase):
         ])
 
 
+class AnnotationTests(unittest.TestCase):
+    """Warnings GitHub shows on the run, for links that do not fail it."""
+
+    def test_one_warning_per_unverifiable_link_outside_the_baseline(self):
+        found = failures(lychee(
+            errors=[http_error(BLOCKED, 403), http_error(MISSING, 404),
+                    other_error(REFUSED, "dns error: no such host")],
+            timeouts=[timeout(SLOW)]))
+        self.assertEqual(annotations(found, baseline_of(SLOW)), [
+            f"::warning title=Unverifiable link::{BLOCKED} could not be verified (HTTP 403). "
+            "Check that it opens in a browser.",
+            f"::warning title=Unverifiable link::{REFUSED} could not be verified "
+            "(`dns error: no such host`). Check that it opens in a browser.",
+        ])
+        self.assertEqual(annotations([], None), [])
+
+    def test_warnings_are_bounded(self):
+        found = failures(lychee(errors=[http_error(f"https://example.test/{n:02}", 403)
+                                        for n in range(12)]))
+        lines = annotations(found, None, limit=3)
+        self.assertEqual(len(lines), 4)
+        self.assertIn("https://example.test/02 ", lines[2])
+        self.assertEqual(lines[3], "::warning title=Unverifiable links::9 more links could "
+                                   "not be verified; see the job summary.")
+        self.assertEqual(len(annotations(found[:3], None, limit=3)), 3)
+
+    def test_link_text_cannot_start_another_command(self):
+        (line,) = annotations(failures(lychee(
+            errors=[http_error("https://example.test/a%0A::error::x\n::error::y", 403)])), None)
+        # The runner reads a command only at the start of a line.
+        self.assertTrue(line.startswith("::warning title=Unverifiable link::"))
+        self.assertNotIn("\n", line)
+        self.assertNotIn("\r", line)
+        # Percent signs are escaped for the runner, which decodes them once.
+        self.assertIn("a%250A", line)
+
+
 class BaselineReviewTests(unittest.TestCase):
     landing = "https://dl.example.test/doi/10.1145/1"
     pdf = "https://example.test/paper.pdf"
@@ -331,6 +368,30 @@ class BaselineReviewTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
+    def test_unverifiable_links_are_annotated_only_where_they_do_not_fail(self):
+        data = lychee(errors=[http_error(BLOCKED, 403)])
+        result, _ = self.run_cli(data, ci="true")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"::warning title=Unverifiable link::{BLOCKED} ", result.stdout)
+        for flags, ci in (((), None), (("--fail-on-unverifiable",), "true")):
+            with self.subTest(flags=flags, ci=ci):
+                result, _ = self.run_cli(data, *flags, ci=ci)
+                self.assertNotIn("::warning", result.stdout)
+
+    def test_failures_output_lists_every_failing_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "failing.txt"
+            self.run_cli(lychee(errors=[http_error(MISSING, 404), http_error(BLOCKED, 403)],
+                                timeouts=[timeout(SLOW)]), "--failures-output", str(out))
+            self.assertEqual(out.read_text(encoding="utf-8").splitlines(),
+                             [BLOCKED, MISSING, SLOW])
+            self.run_cli(lychee(successes=[ok(BLOCKED)]), "--failures-output", str(out))
+            self.assertEqual(out.read_text(encoding="utf-8"), "")
+            out.unlink()
+            result, _ = self.run_cli("not json", "--failures-output", str(out))
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(out.exists())
+
     def run_cli(self, content, *flags, baseline=None, ci=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

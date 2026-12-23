@@ -20,6 +20,8 @@ from check_pdf_links import (BROKEN_HTTP, baseline_entry, baseline_review, count
 
 
 MAX_LOCATIONS = 3
+# GitHub shows at most ten warnings for a step.
+MAX_ANNOTATIONS = 9
 # Characters that would end an autolink or start other Markdown.
 UNSAFE_IN_AUTOLINK = re.compile(r"[\s<>`|\\]")
 
@@ -125,6 +127,30 @@ def exit_code(found, fail_on_unverifiable=False, baseline=None):
     return 0
 
 
+def annotations(found, baseline, limit=MAX_ANNOTATIONS):
+    """GitHub Actions warning commands for unverifiable links outside `baseline`.
+
+    A check that only warns about these links stays green; the warnings put
+    them on the run and the pull request. At most `limit` links are named.
+    """
+    def command(title, message):
+        # The runner decodes these three escapes, and reads a command only at
+        # the start of a line.
+        for raw, escaped in (("%", "%25"), ("\r", "%0D"), ("\n", "%0A")):
+            message = message.replace(raw, escaped)
+        return f"::warning title={title}::{message}"
+
+    new = [f for f in found if verdict(f) == "unverifiable" and not is_listed(f, baseline)]
+    lines = [command("Unverifiable link",
+                     f"{display_url(f.url)} could not be verified ({f.detail}). "
+                     "Check that it opens in a browser.") for f in new[:limit]]
+    if len(new) > limit:
+        lines.append(command("Unverifiable links",
+                             f"{count(len(new) - limit, 'more link')} could not be verified; "
+                             "see the job summary."))
+    return lines
+
+
 def display_link(url):
     if is_http_url(url) and not UNSAFE_IN_AUTOLINK.search(url):
         return f"<{url}>"
@@ -213,6 +239,9 @@ def main():
                         help="declared PDF targets, whose baseline entries the PDF check reviews")
     parser.add_argument("--fail-on-unverifiable", action="store_true",
                         help="also fail when a link gives no definite answer")
+    parser.add_argument("--failures-output", type=Path,
+                        help="write every failing URL here, one per line, for "
+                             "check_pdf_links.py --reachability-failures")
     args = parser.parse_args()
     try:
         data = json.loads(args.input.read_text(encoding="utf-8"))
@@ -227,9 +256,14 @@ def main():
         # json.JSONDecodeError is a ValueError; its message quotes no input.
         parser.error(f"cannot use the Lychee report or baseline: {type(error).__name__}: "
                      f"{str(error)[:200]}")
+    found = failures(data)
     args.report.write_text(rendered, encoding="utf-8")
+    if args.failures_output is not None:
+        args.failures_output.write_text("".join(f"{f.url}\n" for f in found), encoding="utf-8")
     print(rendered)
-    return exit_code(failures(data), args.fail_on_unverifiable, baseline)
+    if os.environ.get("GITHUB_ACTIONS") == "true" and not args.fail_on_unverifiable:
+        print("\n".join(annotations(found, baseline)))
+    return exit_code(found, args.fail_on_unverifiable, baseline)
 
 
 if __name__ == "__main__":

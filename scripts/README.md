@@ -196,6 +196,20 @@ The report's `### Baseline entries to review` section covers the listed
 links that the PDF check does not: it leaves expected PDFs to that check,
 which reads the document rather than the HTTP status.
 
+Where unverifiable links only warn, the classifier also prints a GitHub
+Actions warning for each one outside the baseline (the first nine by name),
+so that they show on the run and the pull request although the check is
+green. A link that never worked, such as a mistyped host name, looks the
+same to the check as a host that blocks it: open such links in a browser
+before merging.
+
+Both checks share the baseline, so an entry may be needed by one of them
+only. The audit passes Lychee's failing links to the PDF check
+(`--failures-output`, `--reachability-failures`), which then does not
+suggest removing an entry that Lychee still relies on. Without that list
+the PDF check words its advice conditionally: "remove the entry if the
+link reachability check reaches it too".
+
 The classifier is written for the JSON of Lychee 0.24.2, the version the
 workflow pins. If a report lacks the expected fields, or counts failures
 that it does not list, the classifier stops with a usage error rather than
@@ -215,7 +229,8 @@ lychee --verbose --max-retries 4 --no-progress --format json \
   --output /tmp/pwl-lychee.json -- '**/*.md'
 python3 scripts/check_lychee_report.py --input /tmp/pwl-lychee.json \
   --baseline scripts/link_baseline.txt --expected-file scripts/pdf_link_targets.txt \
-  --fail-on-unverifiable --report /tmp/pwl-lychee-report.md
+  --fail-on-unverifiable --report /tmp/pwl-lychee-report.md \
+  --failures-output /tmp/pwl-lychee-failures.txt
 ```
 
 Lychee exits with status 2 when a link fails; that is expected, and the

@@ -452,14 +452,25 @@ def count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def baseline_review(outcomes, baseline, today, unused=(), ci=False):
+def baseline_review(outcomes, baseline, today, unused=(), ci=False, still_failing=()):
     """Report lines for baseline entries that no longer describe their target.
 
     `outcomes` are (url, "verified" | "broken" | "unverifiable") pairs. `ci`
     says whether the results come from the network the baseline
     describes. Elsewhere a listed link is expected to verify, so that is no
     reason to remove its entry.
+
+    The baseline also serves the other link check. `still_failing` are the
+    URLs that check could not confirm, whose entries are still needed, or
+    None if its results are not known; removal is then advised only on
+    condition.
     """
+    needed = set()
+    for url in still_failing or ():
+        try:
+            needed.add(normalize_url(url))
+        except ValueError:
+            pass
     def line(link, advice, entry):
         return (f"- {link}: {advice} "
                 f"(added {entry.added.isoformat()}: {display_text(entry.reason)})")
@@ -469,9 +480,16 @@ def baseline_review(outcomes, baseline, today, unused=(), ci=False):
         entry = baseline_entry(url, baseline)
         if entry is None:
             continue
+        if outcome == "verified" and entry.url in needed:
+            outcome = "unverifiable"
         if outcome == "verified":
-            advice = ("now verified; remove the entry" if ci else
-                      "verified from this network; keep the entry unless CI verifies it too")
+            if not ci:
+                advice = "verified from this network; keep the entry unless CI verifies it too"
+            elif still_failing is None:
+                advice = ("verified by this check; remove the entry if the link "
+                          "reachability check reaches it too")
+            else:
+                advice = "now verified; remove the entry"
         elif outcome == "broken":
             advice = "now broken; replace the link and remove the entry"
         elif today is not None and (today - entry.added).days > BASELINE_MAX_AGE_DAYS:
@@ -488,13 +506,13 @@ def baseline_review(outcomes, baseline, today, unused=(), ci=False):
 
 
 def report(results, fail_on_unverifiable=False, baseline=None, today=None, unused=(),
-           ci=False):
+           ci=False, still_failing=()):
     """Render the Markdown summary.
 
     `fail_on_unverifiable` and `baseline` as for exit_code(). Unverifiable
     targets in the baseline are counted, not listed. `today` (a date) enables
-    the age check of baseline entries; `unused` and `ci` as for
-    baseline_review().
+    the age check of baseline entries; `unused`, `ci` and `still_failing` as
+    for baseline_review().
     """
     groups = {name: [r for r in results if verdict(r) == name]
               for name in ("verified", "broken", "unverifiable")}
@@ -526,7 +544,7 @@ def report(results, fail_on_unverifiable=False, baseline=None, today=None, unuse
                 lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
     review = baseline_review([(r.url, verdict(r)) for r in results], baseline, today,
-                             unused, ci)
+                             unused, ci, still_failing)
     if review:
         lines.extend(["### Baseline entries to review", "", *review, ""])
     failed = exit_code(results, fail_on_unverifiable, baseline)
@@ -555,6 +573,9 @@ def main():
                              "only for an input holding every link")
     parser.add_argument("--include-baseline", action="store_true",
                         help="also check the expected PDFs listed in the baseline")
+    parser.add_argument("--reachability-failures", type=Path,
+                        help="URLs the link reachability check could not confirm, one per "
+                             "line; their baseline entries are not suggested for removal")
     args = parser.parse_args()
     explicit = list(read_targets(args.expected_file))
     if any(not is_http_url(url) for url in explicit):
@@ -573,7 +594,9 @@ def main():
     unused = unused_entries(baseline or {}, linked) if args.report_unused_baseline else ()
     rendered = report(results, args.fail_on_unverifiable, baseline,
                       datetime.now(timezone.utc).date(), unused,
-                      ci=os.environ.get("GITHUB_ACTIONS") == "true")
+                      ci=os.environ.get("GITHUB_ACTIONS") == "true",
+                      still_failing=(None if args.reachability_failures is None
+                                     else list(read_targets(args.reachability_failures))))
     args.report.write_text(rendered, encoding="utf-8")
     print(rendered)
     return exit_code(results, args.fail_on_unverifiable, baseline)

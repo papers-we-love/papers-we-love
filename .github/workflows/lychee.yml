@@ -232,7 +232,8 @@ jobs:
           status=0
           python3 scripts/check_lychee_report.py --input "$json" \
             --baseline scripts/link_baseline.txt --expected-file scripts/pdf_link_targets.txt \
-            --fail-on-unverifiable --report "$report" || status=$?
+            --fail-on-unverifiable --report "$report" \
+            --failures-output "$RUNNER_TEMP/lychee-failures.txt" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -247,6 +248,12 @@ jobs:
           set -euo pipefail
           lychee --dump --no-progress -- '**/*.md' > "$RUNNER_TEMP/all-links.txt"
           report="$RUNNER_TEMP/pdf-link-report.md"
+          args=()
+          # Lychee checked every link, so its failures say which baseline
+          # entries are still needed even though the PDF itself verifies.
+          if [[ -f "$RUNNER_TEMP/lychee-failures.txt" ]]; then
+            args+=(--reachability-failures "$RUNNER_TEMP/lychee-failures.txt")
+          fi
           status=0
           # The audit also fails on targets that gave no definite answer,
           # unless the baseline lists them; pull request and push checks
@@ -255,7 +262,7 @@ jobs:
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/all-links.txt" \
             --expected-file scripts/pdf_link_targets.txt --include-expected \
             --baseline scripts/link_baseline.txt --report-unused-baseline \
-            --fail-on-unverifiable --report "$report" || status=$?
+            --fail-on-unverifiable --report "$report" "${args[@]}" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
