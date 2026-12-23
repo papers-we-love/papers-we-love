@@ -3,12 +3,15 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
 
 from check_pdf_links import MAX_REDIRECTS, Result, check, pdf_targets, probe, read_targets, report
+from prepare_link_report import REPORT_LIMIT, combine_reports, read_report
 
 
 class SelectionTests(unittest.TestCase):
@@ -35,6 +38,24 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(pdf_targets([], [extensionless], include_explicit=True),
                          [extensionless])
 
+    def test_repository_pdf_routes_and_viewers(self):
+        # Real URL patterns from languages-theory, bioinformatics, and
+        # data_structures. Keep legitimate paper viewers and abstracts out.
+        viewer = ("https://github.com/papers-we-love/papers-we-love/blob/main/"
+                  "languages-theory/fundamental-concepts-in-programming-languages.pdf")
+        arxiv = "https://arxiv.org/pdf/1809.07858"
+        citeseerx = ("http://citeseerx.ist.psu.edu/viewdoc/download"
+                     "?doi=10.1.1.14.8917&rep=rep1&type=pdf")
+        raw = "https://raw.githubusercontent.com/owner/repo/main/paper.pdf"
+        old_arxiv = "https://export.arxiv.org/pdf/cond-mat/9901234v2"
+        self.assertEqual(pdf_targets([
+            viewer, viewer + "?raw=true", raw, arxiv, old_arxiv, citeseerx,
+            "https://arxiv.org/abs/1809.07858",
+            "https://arxiv.org/pdf/", "https://example.test/pdf/1809.07858",
+            "http://citeseerx.ist.psu.edu/viewdoc/summary?type=pdf",
+            "https://example.test/viewdoc/download?type=pdf",
+        ]), sorted([viewer + "?raw=true", raw, arxiv, old_arxiv, citeseerx]))
+
     def test_read_generated_targets_and_lychee_dump(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "targets"
@@ -59,6 +80,11 @@ class HTTPFixture(BaseHTTPRequestHandler):
             # A redirect may lead to an extensionless PDF endpoint.
             self.send_response(302)
             self.send_header("Location", "/download")
+            self.end_headers()
+            return
+        if self.path == "/redirect-to-html.pdf":
+            self.send_response(302)
+            self.send_header("Location", "/html.pdf")
             self.end_headers()
             return
         if self.path == "/bad-redirect.pdf":
@@ -87,6 +113,24 @@ class HTTPFixture(BaseHTTPRequestHandler):
             self.send_response(206)
             self.send_header("Content-Range", "bytes 10-14/100")
             self.end_headers()
+            return
+        if self.path in ("/partial.pdf", "/truncated-range.pdf", "/invalid-range.pdf"):
+            self.send_response(206)
+            content_range, length = {
+                "/partial.pdf": ("bytes 0-2/100", "3"),
+                "/truncated-range.pdf": ("bytes 0-4/100", "5"),
+                "/invalid-range.pdf": ("bytes 0-4/3", "5"),
+            }[self.path]
+            self.send_header("Content-Range", content_range)
+            self.send_header("Content-Length", length)
+            self.end_headers()
+            self.wfile.write(b"%PD")
+            return
+        if self.path == "/truncated-response.pdf":
+            self.send_response(200)
+            self.send_header("Content-Length", "100")
+            self.end_headers()
+            self.wfile.write(b"%PD")
             return
         if self.path == "/html.pdf":
             body, content_type = b"<html>Not a PDF</html>", "application/pdf"
@@ -146,6 +190,38 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(probe(self.base + "/bad-redirect.pdf").status, "unavailable")
         self.assertEqual(HTTPFixture.requests[-1][0], "/bad-redirect.pdf")
 
+    def test_redirect_to_html_is_a_format_mismatch(self):
+        # Regression for #895: a formerly direct PDF redirects to an HTML page.
+        result = probe(self.base + "/redirect-to-html.pdf")
+        self.assertEqual(result.status, "mismatch")
+        self.assertEqual([r[0] for r in HTTPFixture.requests],
+                         ["/redirect-to-html.pdf", "/html.pdf"])
+
+    def test_insufficient_and_truncated_responses_are_unavailable(self):
+        for path in ("/partial.pdf", "/truncated-response.pdf",
+                     "/truncated-range.pdf", "/invalid-range.pdf"):
+            with self.subTest(path=path):
+                self.assertEqual(probe(self.base + path).status, "unavailable")
+
+    def test_cli_checks_selected_pdf_and_explicit_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            targets = root / "targets.md"
+            expected = root / "expected.txt"
+            report_path = root / "report.md"
+            expected.write_text(self.base + "/download\n", encoding="utf-8")
+            command = [sys.executable, str(Path(__file__).with_name("check_pdf_links.py")),
+                       "--input", str(targets), "--expected-file", str(expected),
+                       "--include-expected", "--report", str(report_path)]
+            targets.write_text(f"- <{self.base}/valid.pdf>\n", encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("2 verified, 0 format mismatches", report_path.read_text())
+            targets.write_text(f"- <{self.base}/redirect-to-html.pdf>\n", encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("1 verified, 1 format mismatches", report_path.read_text())
+
     def test_redirect_limit(self):
         self.assertEqual(probe(self.base + "/loop.pdf").status, "unavailable")
         self.assertEqual(len(HTTPFixture.requests), MAX_REDIRECTS + 1)
@@ -198,6 +274,57 @@ class ReportTests(unittest.TestCase):
         self.assertIn("### Format mismatches", rendered)
         self.assertIn("### Could not verify", rendered)
         self.assertNotIn("valid.pdf", rendered)
+
+
+class AuditReportTests(unittest.TestCase):
+    run_url = "https://example.test/actions/runs/123"
+    lychee = "## Summary\n\nLink summary\n\n## Errors per input\n"
+    pdf = "## PDF signature check\n\nPDF summary\n\n### Format mismatches\n"
+
+    def test_both_summaries_survive_large_reports(self):
+        # Use multibyte text to exercise the UTF-8 byte limit.
+        rendered = combine_reports(self.lychee + "- ☃ link failed\n" * 5000,
+                                   self.pdf + "- ☃ PDF failed\n" * 5000, self.run_url)
+        self.assertIn("Link summary", rendered)
+        self.assertIn("PDF summary", rendered)
+        self.assertEqual(rendered.count("Report truncated;"), 2)
+        self.assertLessEqual(len(rendered.split("\n\n[Full workflow output]")[0].encode("utf-8")),
+                             REPORT_LIMIT)
+        self.assertIn(self.run_url, rendered)
+
+    def test_short_report_receives_space_when_other_is_large(self):
+        rendered = combine_reports(self.lychee + "- link failed\n" * 8000,
+                                   self.pdf + "- important PDF failure", self.run_url)
+        self.assertIn("- important PDF failure", rendered)
+        self.assertEqual(rendered.count("Report truncated;"), 1)
+
+    def test_pdf_only_and_missing_reports(self):
+        rendered = combine_reports(None, self.pdf, self.run_url)
+        self.assertIn("PDF summary", rendered)
+        self.assertNotIn("Link summary", rendered)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = root / "missing.md"
+            self.assertIn("Check failed before producing a report",
+                          read_report(missing, "PDF signature check"))
+            missing.touch()
+            self.assertIn("Check failed before producing a report",
+                          read_report(missing, "PDF signature check"))
+            pdf = root / "pdf.md"
+            pdf.write_text(self.pdf + "- important PDF failure", encoding="utf-8")
+            issue = root / "lychee" / "issue.md"
+            result = subprocess.run([
+                sys.executable, str(Path(__file__).with_name("prepare_link_report.py")),
+                "--pdf-report", str(pdf), "--run-url", self.run_url, "--output", str(issue),
+            ], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("- important PDF failure", issue.read_text(encoding="utf-8"))
+
+    def test_lychee_redirect_details_are_not_included(self):
+        rendered = combine_reports(self.lychee + "\n## Redirects per input\nredirect details",
+                                   None, self.run_url)
+        self.assertIn("Link summary", rendered)
+        self.assertNotIn("redirect details", rendered)
 
 
 if __name__ == "__main__":
