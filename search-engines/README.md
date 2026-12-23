@@ -1,6 +1,6 @@
 # Search Engines Original Papers
 
-* [Google](http://infolab.stanford.edu/pub/papers/google.pdf)
+* [Google](https://research.google.com/pubs/archive/334.pdf)
 
 * [Bing](https://arxiv.org/pdf/1802.04914.pdf)
 

@@ -14,7 +14,7 @@
 
 * [Cassandra - A Decentralized Structured Storage System](https://www.cs.cornell.edu/courses/cs6460/2011sp/papers/cassandra-ladis09.pdf)
 
-* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](http://www.ssrc.ucsc.edu/Papers/weil-sc06.pdf)
+* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](https://users.soe.ucsc.edu/~elm/Papers/sc06.pdf)
 
 * [Don’t Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS](http://www.cs.cmu.edu/~dga/papers/cops-sosp2011.pdf)
 
@@ -32,9 +32,9 @@
 
 * [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](http://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf)
 
-* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://courses.cs.duke.edu/cps399.28/current/papers/sigmod07-YangDasdanEtAl-map_reduce_merge.pdf)
+* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://cs.brown.edu/courses/cs295-11/2008/mapreducemerge.pdf)
 
-* [MDCC: Multi-Data Center Consistency](https://amplab.cs.berkeley.edu/wp-content/uploads/2013/03/mdcc-eurosys13.pdf)
+* [MDCC: Multi-Data Center Consistency](https://arxiv.org/pdf/1203.6049)
 
 * [Optimistic replication](http://pages.cs.wisc.edu/~remzi/Classes/739/Spring2004/Papers/optimistic-survey.pdf)
 

@@ -5,17 +5,17 @@
 * [HYDRA: the kernel of a multiprocessor operating system](https://kilthub.cmu.edu/articles/HYDRA_--_the_kernel_of_a_multiprocessor_operating_system/6606224/files/12096734.pdf)
 * [Two years of experience with a μ-Kernel based OS](https://dl.acm.org/citation.cfm?id=122124)
 * [A persistent system in real use-experiences of the first 13 years](https://os.itec.kit.edu/downloads/publ_1993_liedtke_persistent-system-in-real-use.pdf)
-* [SPIN: An extensible microkernel for application-specific operating system services](https://apps.dtic.mil/dtic/tr/fulltext/u2/a293537.pdf)
+* [SPIN: An extensible microkernel for application-specific operating system services](https://dada.cs.washington.edu/research/tr/1994/03/UW-CSE-94-03-03.pdf)
 * [Extensibility safety and performance in the SPIN operating system](https://www.cs.columbia.edu/~nieh/teaching/e6118_s00/papers/p267-bershad.pdf)
 * [Policy/mechanism separation in Hydra](https://pages.cs.wisc.edu/~swift/classes/cs736-fa06/papers/hydra-policy-mechanism.pdf)
-* [Improving IPC by kernel design](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.55.9939&rep=rep1&type=pdf)
+* [Improving IPC by kernel design](https://os.itec.kit.edu/downloads/publ_1993_liedtke_improving-ipc.pdf)
 
 ## Second-wave: cloud optimization (exokernels, multikernels)
 
 * [Exokernel: An operating system architecture for application-level resource management](http://pages.cs.wisc.edu/~remzi/Classes/736/Spring2014/Papers/exo-sosp95.pdf)
 * [Exterminate all operating system abstractions](http://studies.ac.upc.es/doctorat/ENGRAP/hotos-jeremiad.pdf)
 * [The Clive Operating System](http://github.com/fjballest/docs/blob/master/clivesys.pdf)
-* [The Multikernel: A new OS architecture for scalable multicore systems](http://www.cse.iitd.ac.in/~sbansal/csl862-os/readings/barrelfish.pdf)
+* [The Multikernel: A new OS architecture for scalable multicore systems](https://barrelfish.org/publications/barrelfish_sosp09.pdf)
 * [IX: A Protected Dataplane Operating System for High Throughput and Low Latency](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-belay.pdf)
 * [The IX Operating System: Combining Low Latency, High Throughput, and Efficiency in a Protected Dataplane](https://infoscience.epfl.ch/record/223617/files/tocs16-ix.pdf)
 * [Contiki - a lightweight and flexible operating system for tiny networked sensors](http://dunkels.com/adam/dunkels04contiki.pdf)
@@ -29,11 +29,11 @@
 
 * [Unikernels: Library Operating Systems for the Cloud](http://unikernel.org/files/2013-asplos-mirage.pdf)
 * [Unikernels: the rise of the virtual library operating system](https://cacm.acm.org/magazines/2014/1/170866-unikernels/fulltext)
-* [Maximizing hypervisor scalability using minimal virtual machines](https://core.ac.uk/download/pdf/35074556.pdf)
+* [Maximizing hypervisor scalability using minimal virtual machines](https://hdl.handle.net/10642/2009)
 * [Breaking up is hard to do: security and functionality in a commodity hypervisor](https://open.library.ubc.ca/media/download/pdf/24/1.0052016/1)
 * [A case for high performance computing with virtual machines](http://mvapich.cse.ohio-state.edu/static/media/publications/abstract/huangwei-ics06.pdf)
 * [Comparing the robustness of POSIX operating systems](https://users.ece.cmu.edu/~koopman/ballista/ftcs99/ftcs99.pdf)
-* [Exploring the Design Space of Combining Linux with Lightweight Kernels for Extreme Scale Computing](http://www.mcs.anl.gov/events/workshops/ross/2015/slides/ross2015-gerofi.pdf)
+* [Exploring the Design Space of Combining Linux with Lightweight Kernels for Extreme Scale Computing](https://bgerofi.github.io/papers/bgerofi-ross15.pdf)
 * [Using kernel hypervisors to secure applications](https://ieeexplore.ieee.org/abstract/document/646188)
 
 ### Specific libOS implementations
@@ -52,7 +52,7 @@
 ### Performance, comparisons and analysis
 
 * [The impact of operating system structure on memory system performance](https://pages.cs.wisc.edu/~remzi/Classes/736/Spring2000/Papers/chen-bershad.pdf)
-* [Hypervisors vs. Lightweight Virtualization: A Performance Comparison](https://www.researchgate.net/profile/Roberto_Morabito/publication/273756984_Hypervisors_vs_Lightweight_Virtualization_A_Performance_Comparison/links/550a83660cf26198a63afb10.pdf)
+* [Hypervisors vs. Lightweight Virtualization: A Performance Comparison](https://euprojects.netcom.it.uc3m.es/metrics/wp-content/uploads/ic2e.pdf)
 * [A performance evaluation of rump kernels as a multi-server os building block on sel4](http://trustworthy.systems/publications/csiro_full_text/Elphinstone_ZMH_17.pdf)
 * [An updated performance comparison of virtual machines and linux containers](https://pages.cs.wisc.edu/~bart/736/papers/vm-vs-containers-ibm.pdf)
 * [My VM is Lighter (and Safer) than your Container](https://dl.acm.org/citation.cfm?id=3132763)
@@ -66,7 +66,7 @@
 * [FADES: Fine-Grained Edge Offloading with Unikernels](http://home.in.tum.de/~ding/files/fades-pre-camera.pdf)
 * [Enterprise IoT security and scalability: how unikernels can improve the status Quo](http://aura.abdn.ac.uk/bitstream/handle/2164/7988/PID4488667.pdf?sequence=1&isAllowed=y)
 * [Unikernels Everywhere: The Case for Elastic CDNs](https://dl.acm.org/citation.cfm?id=3050757)
-* [Towards minimalistic, virtualized content caches with minicache](http://cnp.neclab.eu/projects/minicache/minicache-workshop.pdf)
+* [Towards minimalistic, virtualized content caches with minicache](https://conferences.sigcomm.org/co-next/2013/workshops/HotMiddlebox/program/p13.pdf)
 * [Jitsu: Just-in-time summoning of unikernels](https://www.usenix.org/system/files/conference/nsdi15/nsdi15-paper-madhavapeddy.pdf)
 * [Enabling fast, dynamic network processing with clickOS](http://conferences.sigcomm.org/sigcomm/2013/papers/hotsdn/p67.pdf)
 * [uniprof: A Unikernel Stack Profiler](https://flosch.eu/papers/2017-sigcomm-uniprof.pdf)

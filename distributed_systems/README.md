@@ -9,7 +9,7 @@
 
 ## External Papers
 
-* [:scroll:](a-note-on-distributed-computing.pdf) [A Note on Distributed Computing](https://www.researchgate.net/profile/Ellen-Isaacs/publication/220168963_Why_do_users_like_video/links/02e7e5186b67219c70000000/Why-do-users-like-video.pdf#page=89)
+* [:scroll:](a-note-on-distributed-computing.pdf) [A Note on Distributed Computing](https://doc.akka.io/libraries/misc/smli_tr-94-29.pdf)
 
 * [A simple totally ordered broadcast protocol](http://diyhpl.us/~bryan/papers2/distributed/distributed-systems/zab.totally-ordered-broadcast-protocol.2008.pdf)
 
@@ -41,13 +41,13 @@
 
 * [Replication, History, and Grafting in the Ori File System](http://sigops.org/sosp/sosp13/papers/p151-mashtizadeh.pdf)
 
-* [Resilient Overlay Networks](http://nms.lcs.mit.edu/papers/ron-sosp2001.pdf)
+* [Resilient Overlay Networks](https://www.cs.cmu.edu/~dga/papers/ron-sosp2001.pdf)
 
 * [Sinfonia: A New Paradigm for Building Scalable Distributed Systems](http://www.mshah.org/papers/sosp_2007_aguilera.pdf)
 
 * [Sparrow: Distributed, Low Latency Scheduling](http://people.csail.mit.edu/matei/papers/2013/sosp_sparrow.pdf)
 
-* [The Byzantine Generals Problem](http://www.andrew.cmu.edu/course/15-749/READINGS/required/resilience/lamport82.pdf)
+* [The Byzantine Generals Problem](https://lamport.azurewebsites.net/pubs/byz.pdf)
 
 * [Hashgraph Consensus: Fair, Fast, Byzantine Fault Tolerance](https://swirlds.com/downloads/SWIRLDS-TR-2016-01.pdf)
 
@@ -67,7 +67,7 @@
 
 * [Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms](https://doi.org/10.1145/358549.358563)
 
-* [Viewstamped Replication: A New Primary Copy Method to Support Highly-Available Distributed Systems](http://www.pmg.csail.mit.edu/papers/vr.pdf)
+* [Viewstamped Replication: A New Primary Copy Method to Support Highly-Available Distributed Systems](https://www.cs.princeton.edu/courses/archive/fall11/cos518/papers/viewstamped.pdf)
 
 * [VL2: A Scalable and Flexible Data Center Network](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/vl2-sigcomm09-final.pdf)
 
@@ -203,7 +203,7 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Cassandra - A Decentralized Structured Storage System](https://www.cs.cornell.edu/courses/cs6460/2011sp/papers/cassandra-ladis09.pdf)
 
-* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](http://www.ssrc.ucsc.edu/Papers/weil-sc06.pdf)
+* [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](https://users.soe.ucsc.edu/~elm/Papers/sc06.pdf)
 
 * [Don’t Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS](http://www.cs.cmu.edu/~dga/papers/cops-sosp2011.pdf)
 
@@ -221,9 +221,9 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](http://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf)
 
-* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://courses.cs.duke.edu/cps399.28/current/papers/sigmod07-YangDasdanEtAl-map_reduce_merge.pdf)
+* [Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters](https://cs.brown.edu/courses/cs295-11/2008/mapreducemerge.pdf)
 
-* [MDCC: Multi-Data Center Consistency](https://amplab.cs.berkeley.edu/wp-content/uploads/2013/03/mdcc-eurosys13.pdf)
+* [MDCC: Multi-Data Center Consistency](https://arxiv.org/pdf/1203.6049)
 
 * [Optimistic replication](http://pages.cs.wisc.edu/~remzi/Classes/739/Spring2004/Papers/optimistic-survey.pdf)
 
