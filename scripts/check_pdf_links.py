@@ -452,10 +452,11 @@ def count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def baseline_review(results, baseline, today, unused=(), ci=False):
+def baseline_review(outcomes, baseline, today, unused=(), ci=False):
     """Report lines for baseline entries that no longer describe their target.
 
-    `ci` says whether the results come from the network the baseline
+    `outcomes` are (url, "verified" | "broken" | "unverifiable") pairs. `ci`
+    says whether the results come from the network the baseline
     describes. Elsewhere a listed link is expected to verify, so that is no
     reason to remove its entry.
     """
@@ -464,11 +465,10 @@ def baseline_review(results, baseline, today, unused=(), ci=False):
                 f"(added {entry.added.isoformat()}: {display_text(entry.reason)})")
 
     lines = []
-    for r in results:
-        entry = baseline_entry(r.url, baseline)
+    for url, outcome in outcomes:
+        entry = baseline_entry(url, baseline)
         if entry is None:
             continue
-        outcome = verdict(r)
         if outcome == "verified":
             advice = ("now verified; remove the entry" if ci else
                       "verified from this network; keep the entry unless CI verifies it too")
@@ -479,7 +479,7 @@ def baseline_review(results, baseline, today, unused=(), ci=False):
                       "check it from another network")
         else:
             continue
-        lines.append(line(f"<{r.url}>", advice, entry))
+        lines.append(line(f"<{url}>", advice, entry))
     for entry in unused:
         # Not a checked target, so its URL is rendered as text from a file.
         lines.append(line(f"`{display_url(entry.url)}`",
@@ -525,7 +525,8 @@ def report(results, fail_on_unverifiable=False, baseline=None, today=None, unuse
                 # included.
                 lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
-    review = baseline_review(results, baseline, today, unused, ci)
+    review = baseline_review([(r.url, verdict(r)) for r in results], baseline, today,
+                             unused, ci)
     if review:
         lines.extend(["### Baseline entries to review", "", *review, ""])
     failed = exit_code(results, fail_on_unverifiable, baseline)

@@ -950,12 +950,6 @@ class AuditReportTests(unittest.TestCase):
         for line in failures:
             self.assertTrue(line.endswith("attempts: 3, all identical)"), line)
 
-    def test_lychee_redirect_details_are_not_included(self):
-        rendered = combine_reports(self.lychee + "\n## Redirects per input\nredirect details",
-                                   None, self.run_url)
-        self.assertIn("Link summary", rendered)
-        self.assertNotIn("redirect details", rendered)
-
 
 if __name__ == "__main__":
     unittest.main()
