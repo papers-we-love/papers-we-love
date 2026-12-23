@@ -38,7 +38,7 @@
 
 ### Specific libOS implementations
 
-* [IncludeOS: A minimal, resource efficient unikernel for cloud services](http://oda.oslomet.no/oda-xmlui/bitstream/handle/10642/3189/1321835.pdf)
+* [IncludeOS: A minimal, resource efficient unikernel for cloud services](https://nva.sikt.no/registration/0198cc552b91-f99cb45b-77d6-429f-8ba6-8008db02c3e6)
 * [OSv—optimizing the operating system for virtual machines](https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf)
 * [ClickOS and the art of network function virtualization](https://www.usenix.org/system/files/conference/nsdi14/nsdi14-paper-martins.pdf)
 * [Enabling fast, dynamic network processing with clickos](http://conferences.sigcomm.org/sigcomm/2013/papers/hotsdn/p67.pdf)
@@ -74,4 +74,4 @@
 * [Unikernel monitors: extending minimalism outside of the box](https://www.usenix.org/system/files/conference/hotcloud16/hotcloud16_williams.pdf)
 * [Unikernels As Processes](https://dl.acm.org/doi/pdf/10.1145/3267809.3267845)
 * [On the Fly Orchestration of Unikernels: Tuning and Performance Evaluation of Virtual Infrastructure Managers](https://arxiv.org/pdf/1809.07701.pdf)
-* [Live updating in Unikernels](https://www.duo.uio.no/bitstream/handle/10852/59240/45/live-updating-unikernels.pdf)
+* [Live updating in Unikernels](https://nva.sikt.no/registration/019c9109efa1-3dcb827a-594b-4379-ab50-aeb86d9ee2ed)
