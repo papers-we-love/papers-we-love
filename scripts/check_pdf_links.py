@@ -6,11 +6,13 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 import http.client
+import os
 from pathlib import Path
 import re
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote, unquote, urldefrag, urljoin, urlsplit
+from urllib.parse import (parse_qs, quote, unquote, urldefrag, urljoin, urlsplit,
+                          urlunsplit)
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
@@ -285,12 +287,52 @@ class BaselineEntry:
     reason: str
 
 
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def normalize_url(url):
+    """Spell `url` the way Lychee reports it, so that a URL copied from a
+    README matches the extracted target.
+
+    Lower-cases the scheme and host, drops a default port, userinfo and the
+    fragment, and gives an empty path a slash. The path and query keep their
+    case and encoding. Raises ValueError for an invalid port.
+    """
+    parts = urlsplit(urldefrag(url).url)
+    scheme = parts.scheme  # urlsplit() lower-cases it, and the host
+    host = parts.hostname or ""
+    if ":" in host:
+        host = f"[{host}]"
+    if parts.port not in (None, DEFAULT_PORTS.get(scheme)):
+        host = f"{host}:{parts.port}"
+    return urlunsplit((scheme, host, parts.path or "/", parts.query, ""))
+
+
+def baseline_entry(url, baseline):
+    """The entry of `baseline` that covers `url`, or None."""
+    try:
+        return (baseline or {}).get(normalize_url(url))
+    except ValueError:
+        return None
+
+
+def unused_entries(baseline, urls):
+    """Entries of `baseline` that none of `urls` refers to, in file order.
+
+    Only meaningful when `urls` is every link of the collection.
+    """
+    used = {entry.url for entry in (baseline_entry(url, baseline) for url in urls)
+            if entry is not None}
+    return [entry for entry in baseline.values() if entry.url not in used]
+
+
 def parse_baseline(text):
-    """Parse baseline text into {url: BaselineEntry}.
+    """Parse baseline text into {normalized url: BaselineEntry}.
 
     Each entry is one line: URL, date added (YYYY-MM-DD) and a reason,
     separated by whitespace. Blank lines and lines starting with # are
-    skipped; fragments are dropped, as for targets. Raises ValueError naming
+    skipped. Keys and entry URLs are spelled as normalize_url() returns
+    them; look entries up with baseline_entry(). Raises ValueError naming
     the line number, never the line's content.
     """
     entries = {}
@@ -299,7 +341,11 @@ def parse_baseline(text):
         if not line or line.startswith("#"):
             continue
         fields = line.split(None, 2)
-        if not is_http_url(fields[0]):
+        try:
+            url = normalize_url(fields[0]) if is_http_url(fields[0]) else None
+        except ValueError:
+            url = None
+        if url is None:
             raise ValueError(f"line {number}: URL must be HTTP(S) without userinfo")
         try:
             added = date.fromisoformat(fields[1])
@@ -307,7 +353,6 @@ def parse_baseline(text):
             raise ValueError(f"line {number}: missing or invalid date (YYYY-MM-DD)") from None
         if len(fields) < 3:
             raise ValueError(f"line {number}: missing reason")
-        url = urldefrag(fields[0]).url
         if url in entries:
             raise ValueError(f"line {number}: duplicate URL")
         entries[url] = BaselineEntry(url, added, fields[2])
@@ -329,11 +374,11 @@ def verdict(result):
 
 
 def is_known(result, baseline):
-    """Whether `result` is unverifiable and its exact URL is in `baseline`.
+    """Whether `result` is unverifiable and `baseline` lists its URL.
 
     The baseline never covers a broken target.
     """
-    return verdict(result) == "unverifiable" and result.url in (baseline or {})
+    return verdict(result) == "unverifiable" and baseline_entry(result.url, baseline) is not None
 
 
 def exit_code(results, fail_on_unverifiable=False, baseline=None):
@@ -407,16 +452,26 @@ def count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def baseline_review(results, baseline, today):
-    """Report lines for baseline entries that no longer describe their target."""
+def baseline_review(results, baseline, today, unused=(), ci=False):
+    """Report lines for baseline entries that no longer describe their target.
+
+    `ci` says whether the results come from the network the baseline
+    describes. Elsewhere a listed link is expected to verify, so that is no
+    reason to remove its entry.
+    """
+    def line(link, advice, entry):
+        return (f"- {link}: {advice} "
+                f"(added {entry.added.isoformat()}: {display_text(entry.reason)})")
+
     lines = []
     for r in results:
-        entry = baseline.get(r.url)
+        entry = baseline_entry(r.url, baseline)
         if entry is None:
             continue
         outcome = verdict(r)
         if outcome == "verified":
-            advice = "now verified; remove the entry"
+            advice = ("now verified; remove the entry" if ci else
+                      "verified from this network; keep the entry unless CI verifies it too")
         elif outcome == "broken":
             advice = "now broken; replace the link and remove the entry"
         elif today is not None and (today - entry.added).days > BASELINE_MAX_AGE_DAYS:
@@ -424,17 +479,22 @@ def baseline_review(results, baseline, today):
                       "check it from another network")
         else:
             continue
-        lines.append(f"- <{r.url}>: {advice} "
-                     f"(added {entry.added.isoformat()}: {display_text(entry.reason)})")
+        lines.append(line(f"<{r.url}>", advice, entry))
+    for entry in unused:
+        # Not a checked target, so its URL is rendered as text from a file.
+        lines.append(line(f"`{display_url(entry.url)}`",
+                          "not linked from any checked file; remove the entry", entry))
     return lines
 
 
-def report(results, fail_on_unverifiable=False, baseline=None, today=None):
+def report(results, fail_on_unverifiable=False, baseline=None, today=None, unused=(),
+           ci=False):
     """Render the Markdown summary.
 
     `fail_on_unverifiable` and `baseline` as for exit_code(). Unverifiable
     targets in the baseline are counted, not listed. `today` (a date) enables
-    the age check of baseline entries.
+    the age check of baseline entries; `unused` and `ci` as for
+    baseline_review().
     """
     groups = {name: [r for r in results if verdict(r) == name]
               for name in ("verified", "broken", "unverifiable")}
@@ -465,7 +525,7 @@ def report(results, fail_on_unverifiable=False, baseline=None, today=None):
                 # included.
                 lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
-    review = baseline_review(results, baseline or {}, today)
+    review = baseline_review(results, baseline, today, unused, ci)
     if review:
         lines.extend(["### Baseline entries to review", "", *review, ""])
     failed = exit_code(results, fail_on_unverifiable, baseline)
@@ -489,6 +549,9 @@ def main():
                         help="also fail when a target gives no definite answer")
     parser.add_argument("--baseline", type=Path,
                         help="file of targets known to be unverifiable from CI")
+    parser.add_argument("--report-unused-baseline", action="store_true",
+                        help="name baseline entries that no input link refers to; "
+                             "only for an input holding every link")
     parser.add_argument("--include-baseline", action="store_true",
                         help="also check the expected PDFs listed in the baseline")
     args = parser.parse_args()
@@ -501,14 +564,15 @@ def main():
             baseline = parse_baseline(args.baseline.read_text(encoding="utf-8"))
         except ValueError as error:
             parser.error(f"{args.baseline}: {error}")
-    urls = list(read_targets(args.input))
-    if args.include_baseline:
-        urls.extend(baseline or {})
+    linked = list(read_targets(args.input))
+    urls = linked + list(baseline or {}) if args.include_baseline else linked
     targets = pdf_targets(urls, explicit, args.include_expected)
     with ThreadPoolExecutor(max_workers=WORKERS) as workers:
         results = list(workers.map(check, targets))
+    unused = unused_entries(baseline or {}, linked) if args.report_unused_baseline else ()
     rendered = report(results, args.fail_on_unverifiable, baseline,
-                      datetime.now(timezone.utc).date())
+                      datetime.now(timezone.utc).date(), unused,
+                      ci=os.environ.get("GITHUB_ACTIONS") == "true")
     args.report.write_text(rendered, encoding="utf-8")
     print(rendered)
     return exit_code(results, args.fail_on_unverifiable, baseline)

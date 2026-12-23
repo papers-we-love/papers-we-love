@@ -1,7 +1,7 @@
 # Links that CI cannot verify although they work for readers, for example
 # because the host refuses automated clients or GitHub's runners.
 #
-# One entry per line: exact URL, date added (YYYY-MM-DD), reason.
+# One entry per line: URL, date added (YYYY-MM-DD), reason.
 #
 #   https://example.org/paper.pdf 2026-12-23 returns 403 to GitHub runners; opens in a browser
 #

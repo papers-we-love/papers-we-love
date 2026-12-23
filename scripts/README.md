@@ -65,8 +65,8 @@ summaries when truncating large reports.
 ### Baseline of unverifiable links
 
 `scripts/link_baseline.txt` records links that CI cannot verify although
-they work for readers. Each entry is one line: the exact URL, the date it
-was added and the reason.
+they work for readers. Each entry is one line: the URL, the date it was
+added and the reason.
 
 ```
 https://example.org/paper.pdf 2026-12-23 returns 403 to GitHub runners; opens in a browser
@@ -74,20 +74,30 @@ https://example.org/paper.pdf 2026-12-23 returns 403 to GitHub runners; opens in
 
 - Open the link by hand before listing it. Prefer replacing a link with a
   copy that CI can verify.
-- An entry covers its exact URL only, not other links on the same host.
+- An entry covers one URL, not other links on the same host. Scheme and
+  host match in any case and a default port is ignored; the path and query
+  must match exactly, and `http` and `https` are different URLs.
 - An entry only excuses an unverifiable result. A listed link that returns
   HTTP 404 or 410, or a non-PDF response, still fails every check.
 - Listed targets that are still unverifiable are counted in the summary
   (`2 unverifiable (1 in the baseline)`) and not listed again.
 
 The report's `### Baseline entries to review` section names entries that no
-longer describe their target: now verified (remove the entry), now broken
-(replace the link and remove the entry), or listed for more than 365 days
-(check the link from another network, since a dead host can look like a
-blocked one). These reminders do not fail a check.
+longer describe their target. These reminders do not fail a check:
 
-Editing the baseline checks every expected PDF it lists, as does the full
-audit, so a pull request that adds an entry shows that link's current state.
+- Now verified. On GitHub Actions the advice is to remove the entry. On any
+  other network a listed link is expected to verify, so the advice is to
+  keep it unless CI verifies it too.
+- Now broken: replace the link and remove the entry.
+- Listed for more than 365 days: check the link from another network, since
+  a dead host can look like a blocked one.
+- Not linked from any checked file: remove the entry. Only the audit and the
+  `full` preview report this, because only they read every link. They do
+  not probe such an entry, so a link that no README contains cannot fail
+  the audit.
+
+Editing the baseline checks every expected PDF it lists, so a pull request
+that adds an entry shows that link's current state.
 The file is malformed if a line lacks a field, has an invalid date or
 repeats a URL; the checker then stops with a usage error before making any
 request.
@@ -145,13 +155,15 @@ python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
   --report /tmp/pwl-pdf-report.md
 ```
 
-Add `--baseline scripts/link_baseline.txt --include-baseline
---fail-on-unverifiable` to reproduce the audit's verdict:
+Add `--baseline scripts/link_baseline.txt --report-unused-baseline
+--fail-on-unverifiable` to run the audit's check. The verdict is your
+network's, not a runner's: listed links that verify for you are reported as
+"verified from this network", which is no reason to remove their entries.
 
 ```sh
 python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
   --expected-file scripts/pdf_link_targets.txt --include-expected \
-  --baseline scripts/link_baseline.txt --include-baseline \
+  --baseline scripts/link_baseline.txt --report-unused-baseline \
   --fail-on-unverifiable --report /tmp/pwl-pdf-report.md
 ```
 

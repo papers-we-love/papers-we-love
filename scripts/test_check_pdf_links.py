@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from io import BytesIO
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,9 +15,9 @@ from unittest.mock import Mock, patch
 
 from check_pdf_links import (BACKOFF, BASELINE_MAX_AGE_DAYS, MAX_ATTEMPTS, MAX_REDIRECTS,
                              MAX_RETRY_AFTER, MAX_URL_DISPLAY, BaselineEntry, Result, check,
-                             display_header, display_url, exit_code, is_known, parse_baseline,
-                             parse_retry_after, pdf_targets, probe, read_targets, report,
-                             retry_delay, verdict)
+                             display_header, display_url, exit_code, is_known, normalize_url,
+                             parse_baseline, parse_retry_after, pdf_targets, probe,
+                             read_targets, report, retry_delay, unused_entries, verdict)
 from prepare_link_report import REPORT_LIMIT, combine_reports, read_report
 
 
@@ -622,8 +623,33 @@ class BaselineParseTests(unittest.TestCase):
     def test_committed_baseline_is_well_formed(self):
         path = Path(__file__).with_name("link_baseline.txt")
         entries = parse_baseline(path.read_text(encoding="utf-8"))
+        # A contributor's local date can be a day ahead of the runner's.
+        latest = date.today() + timedelta(days=1)
         for entry in entries.values():
-            self.assertLessEqual(entry.added, date.today())
+            self.assertLessEqual(entry.added, latest)
+
+    def test_urls_are_normalized_as_lychee_reports_them(self):
+        for written, reported in (
+                ("HTTPS://Example.TEST/Paper.pdf", "https://example.test/Paper.pdf"),
+                ("https://example.test:443/a.pdf", "https://example.test/a.pdf"),
+                ("http://example.test:80/a.pdf", "http://example.test/a.pdf"),
+                ("https://example.test:8443/a.pdf", "https://example.test:8443/a.pdf"),
+                ("http://example.test:443/a.pdf", "http://example.test:443/a.pdf"),
+                ("https://example.test", "https://example.test/"),
+                ("https://example.test?x=1", "https://example.test/?x=1"),
+                ("https://example.test/a.pdf?Q=A#frag", "https://example.test/a.pdf?Q=A"),
+                ("http://[::1]:8080/a.pdf", "http://[::1]:8080/a.pdf")):
+            with self.subTest(written=written):
+                self.assertEqual(normalize_url(written), reported)
+                self.assertEqual(normalize_url(reported), reported)
+
+    def test_entries_are_keyed_by_normalized_url(self):
+        parsed = parse_baseline("HTTPS://Example.TEST:443/Paper.pdf 2026-12-23 blocked\n")
+        self.assertEqual(list(parsed), ["https://example.test/Paper.pdf"])
+        with self.assertRaises(ValueError) as caught:
+            parse_baseline("https://example.test/a.pdf 2026-12-23 blocked\n"
+                           "https://EXAMPLE.test:443/a.pdf 2026-12-23 blocked\n")
+        self.assertIn("line 2: duplicate", str(caught.exception))
 
 
 class BaselineTriageTests(unittest.TestCase):
@@ -644,6 +670,45 @@ class BaselineTriageTests(unittest.TestCase):
         for other in (VALID, MISMATCH, NOT_FOUND):
             with self.subTest(detail=other.detail):
                 self.assertFalse(is_known(at(self.known, other), baseline))
+
+    def test_entry_matches_a_target_spelled_differently(self):
+        baseline = parse_baseline("https://Example.TEST/known.pdf 2026-12-23 blocked\n")
+        for spelling in (self.known, "HTTPS://EXAMPLE.test:443/known.pdf"):
+            with self.subTest(spelling=spelling):
+                results = [at(spelling, BLOCKED)]
+                self.assertTrue(is_known(results[0], baseline))
+                self.assertEqual(exit_code(results, True, baseline), 0)
+                self.assertIn("(1 in the baseline)", report(results, True, baseline, TODAY))
+        # The path stays case-sensitive.
+        self.assertFalse(is_known(at("https://example.test/KNOWN.pdf", BLOCKED), baseline))
+        recovered = report([at("HTTPS://EXAMPLE.test/known.pdf", VALID)], True, baseline, TODAY)
+        self.assertIn("### Baseline entries to review", recovered)
+
+    def test_unused_entries_are_those_no_input_url_matches(self):
+        baseline = {**baseline_of(self.known), **baseline_of(self.new),
+                    **baseline_of("https://example.test/landing")}
+        unused = unused_entries(baseline, ["HTTPS://Example.test/known.pdf#page=2",
+                                           "https://example.test/landing",
+                                           "https://example.test/other.pdf"])
+        self.assertEqual(unused, [baseline[self.new]])
+        self.assertEqual(unused_entries(baseline, []), list(baseline.values()))
+        self.assertEqual(unused_entries({}, [self.known]), [])
+
+    def test_unused_entries_are_reported_without_failing(self):
+        baseline = baseline_of(self.known, added=date(2026, 6, 1), reason="returned 403")
+        rendered = report([VALID], True, baseline, TODAY, unused=list(baseline.values()))
+        self.assertIn("### Baseline entries to review", rendered)
+        self.assertIn(f"- `{self.known}`: not linked from any checked file; remove the entry "
+                      "(added 2026-06-01: `returned 403`)", rendered)
+        self.assertIn("Result: passed.", rendered)
+        self.assertNotIn("not linked", report([VALID], True, baseline, TODAY))
+
+    def test_unused_entry_url_cannot_inject_markup(self):
+        hostile = BaselineEntry("https://example.test/a`b<c>|@octocat.pdf", TODAY, "blocked")
+        line = next(l for l in report([VALID], True, {}, TODAY, unused=[hostile]).splitlines()
+                    if l.startswith("- "))
+        self.assertTrue(line.startswith("- `https://example.test/a%60b%3Cc%3E%7C@octocat.pdf`: "),
+                        line)
 
     def test_baseline_covers_exact_urls_only(self):
         results = [at(self.known, BLOCKED), at(self.new, BLOCKED)]
@@ -681,12 +746,20 @@ class BaselineTriageTests(unittest.TestCase):
     def test_recovered_entry_is_suggested_for_removal_without_failing(self):
         baseline = baseline_of(self.known, added=date(2026, 6, 1), reason="returned 403")
         results = [at(self.known, VALID)]
-        rendered = report(results, True, baseline, TODAY)
+        rendered = report(results, True, baseline, TODAY, ci=True)
         self.assertEqual(exit_code(results, True, baseline), 0)
         self.assertIn("### Baseline entries to review", rendered)
         self.assertIn(f"- <{self.known}>: now verified; remove the entry "
                       "(added 2026-06-01: `returned 403`)", rendered)
         self.assertIn("Result: passed.", rendered)
+
+    def test_recovery_outside_ci_does_not_advise_removal(self):
+        # Entries exist because a link works from a desk but not from a runner.
+        rendered = report([at(self.known, VALID)], True, baseline_of(self.known), TODAY)
+        self.assertIn(f"- <{self.known}>: verified from this network; keep the entry unless "
+                      "CI verifies it too (added 2026-12-23: `blocks automated clients`)",
+                      rendered)
+        self.assertNotIn("remove the entry", rendered)
 
     def test_broken_entry_is_listed_as_broken_and_for_removal(self):
         rendered = report([at(self.known, NOT_FOUND)], True, baseline_of(self.known), TODAY)
@@ -723,7 +796,7 @@ class BaselineTriageTests(unittest.TestCase):
 
 
 class BaselineCliTests(FixtureCase):
-    def run_cli(self, baseline, *paths, flags=("--fail-on-unverifiable",)):
+    def run_cli(self, baseline, *paths, flags=("--fail-on-unverifiable",), ci=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "expected.txt").touch()
@@ -735,7 +808,9 @@ class BaselineCliTests(FixtureCase):
                  "--input", str(root / "targets.md"), "--expected-file",
                  str(root / "expected.txt"), "--report", str(root / "report.md"),
                  "--baseline", str(root / "baseline.txt"), *flags],
-                capture_output=True, text=True)
+                capture_output=True, text=True,
+                env={k: v for k, v in {**os.environ, "GITHUB_ACTIONS": ci}.items()
+                     if v is not None})
             report_path = root / "report.md"
             return result, report_path.read_text(encoding="utf-8") if report_path.exists() else ""
 
@@ -766,6 +841,34 @@ class BaselineCliTests(FixtureCase):
         self.assertIn("line 1", result.stderr)
         self.assertEqual(rendered, "")
         self.assertEqual(HTTPFixture.requests, [])
+
+    def test_removal_is_advised_only_on_github_actions(self):
+        baseline = self.entry("/valid.pdf")
+        for ci, advice in (("true", "now verified; remove the entry"),
+                           (None, "verified from this network; keep the entry"),
+                           ("false", "verified from this network; keep the entry")):
+            with self.subTest(ci=ci):
+                result, rendered = self.run_cli(baseline, "/valid.pdf", ci=ci)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(advice, rendered)
+
+    def test_unused_entries_are_reported_and_not_probed(self):
+        baseline = self.entry("/forbidden.pdf") + self.entry("/gone.pdf")
+        result, rendered = self.run_cli(
+            baseline, "/valid.pdf", "/forbidden.pdf",
+            flags=("--fail-on-unverifiable", "--report-unused-baseline"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(r[0] for r in HTTPFixture.requests),
+                         ["/forbidden.pdf", "/valid.pdf"])
+        self.assertIn(f"- `{self.base}/gone.pdf`: not linked from any checked file", rendered)
+        self.assertNotIn(f"`{self.base}/forbidden.pdf`", rendered)
+        result, rendered = self.run_cli(baseline, "/valid.pdf", "/forbidden.pdf")
+        self.assertNotIn("not linked", rendered)
+        # Probing every entry does not make an unlinked one count as linked.
+        result, rendered = self.run_cli(
+            baseline, "/valid.pdf", "/forbidden.pdf",
+            flags=("--report-unused-baseline", "--include-baseline"))
+        self.assertIn(f"- `{self.base}/gone.pdf`: not linked from any checked file", rendered)
 
     def test_baseline_entries_are_checked_only_on_request(self):
         baseline = self.entry("/forbidden.pdf") + self.entry("/landing")
