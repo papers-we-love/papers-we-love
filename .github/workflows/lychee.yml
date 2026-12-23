@@ -152,30 +152,17 @@ jobs:
           PDF_FAILED: ${{ steps.pdf.outcome == 'failure' }}
         shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-
-          # Keep failure summaries and errors; complete reports remain in the
-          # workflow summary. A PDF-only failure also opens an audit issue.
-          sections = []
-          links = Path("lychee/out.md")
-          if os.environ["LINKS_FAILED"] == "true" and links.is_file():
-              sections.append(links.read_text(encoding="utf-8").split("\n## Redirects per input", 1)[0].rstrip())
-          if os.environ["PDF_FAILED"] == "true":
-              pdf = Path(os.environ["RUNNER_TEMP"]) / "pdf-link-report.md"
-              sections.append(pdf.read_text(encoding="utf-8").rstrip() if pdf.is_file()
-                              else "## PDF signature check\n\nCheck failed before producing a report; see workflow logs.")
-          report = "\n\n".join(sections)
-          if len(report.encode("utf-8")) > 60000:
-              report = report.encode("utf-8")[:60000].decode("utf-8", errors="ignore")
-              report = report.rsplit("\n", 1)[0] + "\n\nReport truncated; see the full workflow output."
-          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-          Path("lychee").mkdir(exist_ok=True)
-          Path("lychee/issue.md").write_text(
-              f"{report}\n\n[Full workflow output]({run_url})\n", encoding="utf-8"
-          )
-          PY
+          set -euo pipefail
+          args=()
+          if [[ "$LINKS_FAILED" == true ]]; then
+            args+=(--lychee-report lychee/out.md)
+          fi
+          if [[ "$PDF_FAILED" == true ]]; then
+            args+=(--pdf-report "$RUNNER_TEMP/pdf-link-report.md")
+          fi
+          python3 scripts/prepare_link_report.py "${args[@]}" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --output lychee/issue.md
 
       - name: Create Issue From File
         if: ${{ failure() && steps.report.outcome == 'success' }}
