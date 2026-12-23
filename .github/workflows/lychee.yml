@@ -205,8 +205,11 @@ jobs:
           lychee --dump --no-progress -- '**/*.md' > "$RUNNER_TEMP/all-links.txt"
           report="$RUNNER_TEMP/pdf-link-report.md"
           status=0
+          # The audit also reports targets that gave no definite answer;
+          # pull request and push checks only warn about them.
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/all-links.txt" \
-            --expected-file scripts/pdf_link_targets.txt --include-expected --report "$report" || status=$?
+            --expected-file scripts/pdf_link_targets.txt --include-expected \
+            --fail-on-unverifiable --report "$report" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
