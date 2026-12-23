@@ -4,7 +4,7 @@
 
 * [Event-Driven FRP](https://www.researchgate.net/publication/2415013_Event-driven_FRP)
 
-* [Real-Time FRP](https://csiflabs.cs.ucdavis.edu/~johari/refs/rt-frp.pdf)
+* [Real-Time FRP](https://web.archive.org/web/20160803214617id_/http://haskell.cs.yale.edu/wp-content/uploads/2011/02/rt-frp.pdf)
 
 * [Asynchronous Functional Reactive Programming for GUIs](http://people.seas.harvard.edu/~chong/pubs/pldi13-elm.pdf)
 

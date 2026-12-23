@@ -26,7 +26,7 @@
 
     *Ailon, Nir, and Bernard Chazelle. "The fast Johnson-Lindenstrauss transform and approximate nearest neighbors." SIAM Journal on Computing 39.1 (2009): 302-322. Available: https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf*
 
-* [Applications of Machine Learning to Location Data](http://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf) 
+* [Applications of Machine Learning to Location Data](https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf) 
 
   Using machine learning to design and analyze novel algorithms that leverage location data.
 

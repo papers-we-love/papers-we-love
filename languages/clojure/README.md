@@ -14,10 +14,10 @@ This is a cross-listing of papers related to Clojure, it's core, contrib and pop
 
 ## Clojure/West 2014
 * Applicative Functional Programming 
-  * [Backtracking Iterators](https://www.lri.fr/~filliatr/publis/enum2.pdf)
+  * [Backtracking Iterators](https://usr.lmf.cnrs.fr/~jcf/publis/enum2.pdf)
   * [Breadth-First Numbering: Lessons from a Small Exercise in Algorithm Design](http://www.cs.tufts.edu/~nr/cs257/archive/chris-okasaki/breadth-first.pdf)
 * Testing
   * QuickCheck
     * [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](http://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf)
-    * [QuickCheck Testing for Fun and Profit](http://people.inf.elte.hu/center/fulltext.pdf)
+    * [QuickCheck Testing for Fun and Profit](https://web.archive.org/web/20230912215719id_/http://people.inf.elte.hu/center/fulltext.pdf)
     * Property-Based Testing, best explained in John Hughes own talk [Testing the Hard Stuff and Staying Sane](https://www.youtube.com/watch?v=zi0rHwfiX1Q&list=PLZdCLR02grLp__wRg5OTavVj4wefg69hM).

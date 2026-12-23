@@ -1,7 +1,7 @@
 # Functional Programming
 
 * :scroll: [Organizing Programs Without Classes](organizing-programs-without-classes.pdf)
-* [:scroll:](functional-programming-with-bananas-lenses-envelops-and-barbed-wire.pdf) [Functional Programming with Bananas, Lenses, Envelopes and Barbed Wire](http://eprints.eemcs.utwente.nl/7281/01/db-utwente-40501F46.pdf)
+* [:scroll:](functional-programming-with-bananas-lenses-envelops-and-barbed-wire.pdf) [Functional Programming with Bananas, Lenses, Envelopes and Barbed Wire](https://ris.utwente.nl/ws/portalfiles/portal/6142049/meijer91functional.pdf)
 
     From Patrick Thomson's [An introduction to Recursion Schemes](https://blog.sumtypeofway.com/posts/introduction-to-recursion-schemes.html):
 
@@ -11,12 +11,12 @@
 The More Things Change, The More They Are the Same](equal-rights-for-functional-objects.pdf)
 * :scroll: [Optimal Purely Functional Priority Queues](optimal-purely-functional-priority-queues.pdf)
 * :scroll: [Why Functional Programming Matters](why-functional-programming-matters.pdf)
-* [:scroll:](purely-functional-data-structures.pdf) [Purely Functional Data Structures](https://web.archive.org/web/20051229012826id_/http://www.cs.cmu.edu:80/~rwh/theses/okasaki.pdf)
+* [:scroll:](purely-functional-data-structures.pdf) [Purely Functional Data Structures](https://www.cs.cmu.edu/~rwh/students/okasaki.pdf)
 
 
 ## Applicative Programming
 
-* [Backtracking Iterators](https://www.lri.fr/~filliatr/publis/enum2.pdf)
+* [Backtracking Iterators](https://usr.lmf.cnrs.fr/~jcf/publis/enum2.pdf)
 
 * [Breadth-First Numbering: Lessons from a Small Exercise in Algorithm Design](http://www.cs.tufts.edu/~nr/cs257/archive/chris-okasaki/breadth-first.pdf)
 

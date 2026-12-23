@@ -4,7 +4,7 @@
 
 * [Defining Gamification - A Service Marketing Perspective](https://www.researchgate.net/publication/259841647_Defining_Gamification_-_A_Service_Marketing_Perspective)
 
-* [Design Requirements for Technologies that Encourage Physical Activity](https://www.cs.helsinki.fi/u/thusu/opinnot/uschool/T-121.5500/p457-consolvo.pdf)
+* [Design Requirements for Technologies that Encourage Physical Activity](https://aiweb.cs.washington.edu/research/projects/aiweb/media/papers/chi06-desReqPhysAct-proceedings.pdf)
 
 * [Exploring the Potential of Gamification Among Frail Elderly Persons](http://gamification-research.org/wp-content/uploads/2011/04/12-Gerling.pdf)
 

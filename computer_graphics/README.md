@@ -7,7 +7,7 @@ This is a really great paper that is both complex and straightforward. This pape
 
 * [GigaVoxels : Ray-Guided Streaming for Efficient and Detailed Voxel Rendering](http://maverick.inria.fr/Publications/2009/CNLE09/CNLE09.pdf) - [Web page](http://maverick.inria.fr/Publications/2009/CNLE09/) - [Project page](http://gigavoxels.imag.fr/) - [Video](https://www.youtube.com/watch?v=HScYuRhgEJw)
 
-* [Continuous shading of curved surfaces](http://page.mi.fu-berlin.de/block/htw-lehre/wise2015_2016/bel_und_rend/skripte/gouraud1971.pdf) by Henri Gouraud (1971)
+* [Continuous shading of curved surfaces](https://web.archive.org/web/20201126051151id_/http://page.mi.fu-berlin.de/block/htw-lehre/wise2015_2016/bel_und_rend/skripte/gouraud1971.pdf) by Henri Gouraud (1971)
 
 * [Illumination for computer generated pictures](http://users.cs.northwestern.edu/~ago820/cs395/Papers/Phong_1975.pdf) by Bui Tuong Phong (1975)
 
@@ -19,7 +19,7 @@ This is a really great paper that is both complex and straightforward. This pape
 * [KinectFusion: Real-time 3D Reconstruction and Interaction Using a Moving Depth Camera](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/kinectfusion-uist-comp.pdf)
 
 ### Object modeling
-* [3-Sweep: Extracting Editable Objects from a Single Photo](http://www.cs.tau.ac.il/~dcor/articles/2013/3-Sweep-Extracting-Editable-Objects.pdf) - [Video](https://www.youtube.com/watch?v=Oie1ZXWceqM)
+* [3-Sweep: Extracting Editable Objects from a Single Photo](https://www.cs.tau.ac.il/~dcor/articles/2013/3-Sweep-Extracting-Editable-Objects.pdf) - [Video](https://www.youtube.com/watch?v=Oie1ZXWceqM)
 
 ### Photo editing
 * [Deep Photo Style Transfer](https://arxiv.org/pdf/1703.07511.pdf) (2017) - [Code](https://github.com/luanfujun/deep-photo-styletransfer) - A deep-learning approach to photographic style transfer (that is, taking the style of one photo and automatically applying it to another). The images in this paper are gorgeous.
@@ -50,7 +50,7 @@ This is a really great paper that is both complex and straightforward. This pape
 
 ### Shape grammars
 
-* [Shape Grammars and the Generative Specification of Painting and Sculpture](https://web.archive.org/web/20180921053032/http://www.shapegrammar.org:80/ifip/SGBestPapers72.pdf)
+* [Shape Grammars and the Generative Specification of Painting and Sculpture](https://web.archive.org/web/20180921053032id_/http://www.shapegrammar.org:80/ifip/SGBestPapers72.pdf)
   - A seminal paper that lead to many interesting applications in
     graphics as well as more broadly in design; see also the
     [supplemental readings for George Stiny's MIT course](https://ocw.mit.edu/courses/4-540-introduction-to-shape-grammars-i-fall-2018/pages/lecture-slides-and-supplemental-readings/).

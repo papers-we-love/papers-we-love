@@ -3,7 +3,7 @@ Robotics
 
 [Adaptive Road Following using Self-Supervised Learning and Reverse Optical Flow](http://www.roboticsproceedings.org/rss01/p36.pdf)
 
-[DP-SLAM: Fast, Robust Simultaneous Localization and Mapping Without Predetermined Landmarks](http://people.ee.duke.edu/~lcarin/Lihan4.21.06a.pdf)
+[DP-SLAM: Fast, Robust Simultaneous Localization and Mapping Without Predetermined Landmarks](https://www.ijcai.org/proceedings/2003/0162.pdf)
 
 [The Dynamic Window Approach to Collision Avoidance](https://www.ri.cmu.edu/pub_files/pub1/fox_dieter_1997_1/fox_dieter_1997_1.pdf)
 

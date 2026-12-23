@@ -10,7 +10,7 @@ Briefly, a peer sampling service is a system that maintains a restricted set (pa
 * [SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol](http://research.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf)
 
 # Epidemic broadcast 
-* [Large-Scale Newscast Computing on the Internet ](http://www.researchgate.net/profile/Maarten-Van-Steen/publication/2479853_Large-Scale_Newscast_Computing_on_the_Internet/links/579132c708ae0831552f97f4/Large-Scale-Newscast-Computing-on-the-Internet.pdf)
+* [Large-Scale Newscast Computing on the Internet ](https://www.inf.u-szeged.hu/~jelasity/cikkek/ir-503.02.pdf)
 * [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf)
 * [Efficient Reconciliation and Flow Control for Anti-Entropy Protocols](http://www.cs.cornell.edu/home/rvr/papers/flowgossip.pdf)
 * [Epidemic Broadcast Trees](http://www.gsd.inesc-id.pt/~ler/reports/srds07.pdf)
