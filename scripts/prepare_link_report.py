@@ -24,7 +24,7 @@ def combine_reports(lychee, pdf, run_url):
     """Reserve space for each failing check; lend spare space to the other."""
     sections = []
     if lychee is not None:
-        sections.append(lychee.split("\n## Redirects per input", 1)[0].rstrip())
+        sections.append(lychee.rstrip())
     if pdf is not None:
         sections.append(pdf.rstrip())
     if len(sections) == 2:

@@ -65,8 +65,9 @@ summaries when truncating large reports.
 ### Baseline of unverifiable links
 
 `scripts/link_baseline.txt` records links that CI cannot verify although
-they work for readers. Each entry is one line: the URL, the date it was
-added and the reason.
+they work for readers. Both the PDF signature check and the link
+reachability check (below) read it. Each entry is one line: the URL, the
+date it was added and the reason.
 
 ```
 https://example.org/paper.pdf 2026-12-23 returns 403 to GitHub runners; opens in a browser
@@ -175,3 +176,62 @@ collection, including explicitly declared PDF targets. Both previews use
 read-only permissions and report results in the workflow summary; they
 never create issues. The `audit` scope retains the regular issue-reporting
 audit on the default branch and runs a read-only smoke test on other branches.
+
+## Link reachability check
+
+Lychee checks that every link in the Markdown files can be reached, and
+that links to files in this repository resolve. Lychee itself fails for any
+link it cannot reach, so the workflow has it write a JSON report and
+`scripts/check_lychee_report.py` decides the outcome with the verdicts of
+the PDF check:
+
+| Verdict | Meaning | Pull request / push | Audit |
+|---|---|---|---|
+| Broken | HTTP 404 or 410, or a failing link that is not a remote HTTP(S) URL, such as a missing file of this repository. | fail | fail |
+| Unverifiable | Any other HTTP error, a timeout, or a network or TLS failure. | warn | fail, unless the baseline lists the link |
+
+Links in the baseline are counted in the summary and not listed. For audit
+runs each failing link is followed by the files and lines that contain it.
+The report's `### Baseline entries to review` section covers the listed
+links that the PDF check does not: it leaves expected PDFs to that check,
+which reads the document rather than the HTTP status.
+
+Where unverifiable links only warn, the classifier also prints a GitHub
+Actions warning for each one outside the baseline (the first nine by name),
+so that they show on the run and the pull request although the check is
+green. A link that never worked, such as a mistyped host name, looks the
+same to the check as a host that blocks it: open such links in a browser
+before merging.
+
+Both checks share the baseline, so an entry may be needed by one of them
+only. The audit passes Lychee's failing links to the PDF check
+(`--failures-output`, `--reachability-failures`), which then does not
+suggest removing an entry that Lychee still relies on. Without that list
+the PDF check words its advice conditionally: "remove the entry if the
+link reachability check reaches it too".
+
+The classifier is written for the JSON of Lychee 0.24.2, the version the
+workflow pins. If a report lacks the expected fields, or counts failures
+that it does not list, the classifier stops with a usage error rather than
+reporting a clean run. Check its tests against real output when changing
+the pinned version.
+
+To test locally (no external requests):
+
+```sh
+python3 scripts/test_check_lychee_report.py
+```
+
+To run the check as the audit does:
+
+```sh
+lychee --verbose --max-retries 4 --no-progress --format json \
+  --output /tmp/pwl-lychee.json -- '**/*.md'
+python3 scripts/check_lychee_report.py --input /tmp/pwl-lychee.json \
+  --baseline scripts/link_baseline.txt --expected-file scripts/pdf_link_targets.txt \
+  --fail-on-unverifiable --report /tmp/pwl-lychee-report.md \
+  --failures-output /tmp/pwl-lychee-failures.txt
+```
+
+Lychee exits with status 2 when a link fails; that is expected, and the
+classifier's exit status is the verdict.

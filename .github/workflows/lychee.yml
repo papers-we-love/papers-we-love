@@ -33,9 +33,9 @@ jobs:
       # The pinned action installs Lychee in PATH; the version invocation does
       # not check any links. Reuse that binary for extraction and validation.
       - name: Install pinned Lychee
-        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          lycheeVersion: v0.23.0
+          lycheeVersion: v0.24.2
           args: --version
           failIfEmpty: false
           jobSummary: false
@@ -46,6 +46,7 @@ jobs:
           lychee --version
           python3 scripts/test_changed_markdown_links.py
           python3 scripts/test_check_pdf_links.py
+          python3 scripts/test_check_lychee_report.py
 
       - name: Select new and modified Markdown link targets
         id: targets
@@ -88,12 +89,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          json="$RUNNER_TEMP/changed-link-report.json"
           report="$RUNNER_TEMP/changed-link-report.md"
           status=0
-          lychee --verbose --max-retries 4 --no-progress --format markdown \
-            --mode task --output "$report" -- "$RUNNER_TEMP/changed-links.md" || status=$?
+          lychee --verbose --max-retries 4 --no-progress --format json \
+            --output "$json" -- "$RUNNER_TEMP/changed-links.md" || status=$?
+          # Lychee exits 2 when a link fails. The classifier decides whether
+          # that link is broken or only unverifiable from here.
+          if [[ "$status" != 0 && "$status" != 2 ]]; then
+            echo "Lychee did not complete (exit $status)." >&2
+            exit "$status"
+          fi
+          status=0
+          python3 scripts/check_lychee_report.py --input "$json" \
+            --baseline scripts/link_baseline.txt --expected-file scripts/pdf_link_targets.txt \
+            --report "$report" || status=$?
           if [[ -f "$report" ]]; then
-            cat "$report"
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$status"
@@ -134,9 +145,9 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned Lychee
-        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          lycheeVersion: v0.23.0
+          lycheeVersion: v0.24.2
           args: --version
           failIfEmpty: false
           jobSummary: false
@@ -191,22 +202,58 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned Lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --version
+          failIfEmpty: false
+          jobSummary: false
+          checkbox: false
+
       - name: Check all Markdown links
         id: lychee
-        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
-        with:
-          lycheeVersion: v0.23.0
-          args: --verbose --max-retries 4 --no-progress '**/*.md'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          json="$RUNNER_TEMP/lychee-report.json"
+          report="$RUNNER_TEMP/lychee-report.md"
+          status=0
+          lychee --verbose --max-retries 4 --no-progress --format json \
+            --output "$json" -- '**/*.md' || status=$?
+          # Lychee exits 2 when a link fails. The classifier decides whether
+          # that link is broken or only unverifiable from here.
+          if [[ "$status" != 0 && "$status" != 2 ]]; then
+            echo "Lychee did not complete (exit $status)." >&2
+            exit "$status"
+          fi
+          status=0
+          python3 scripts/check_lychee_report.py --input "$json" \
+            --baseline scripts/link_baseline.txt --expected-file scripts/pdf_link_targets.txt \
+            --fail-on-unverifiable --report "$report" \
+            --failures-output "$RUNNER_TEMP/lychee-failures.txt" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
 
       - name: Check all PDF signatures
         id: pdf
-        if: ${{ !cancelled() && (steps.lychee.outcome == 'success' || steps.lychee.outputs.exit_code != '') }}
+        if: ${{ !cancelled() && steps.lychee.outcome != 'skipped' }}
         timeout-minutes: 45
         shell: bash
         run: |
           set -euo pipefail
           lychee --dump --no-progress -- '**/*.md' > "$RUNNER_TEMP/all-links.txt"
           report="$RUNNER_TEMP/pdf-link-report.md"
+          args=()
+          # Lychee checked every link, so its failures say which baseline
+          # entries are still needed even though the PDF itself verifies.
+          if [[ -f "$RUNNER_TEMP/lychee-failures.txt" ]]; then
+            args+=(--reachability-failures "$RUNNER_TEMP/lychee-failures.txt")
+          fi
           status=0
           # The audit also fails on targets that gave no definite answer,
           # unless the baseline lists them; pull request and push checks
@@ -215,7 +262,7 @@ jobs:
           python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/all-links.txt" \
             --expected-file scripts/pdf_link_targets.txt --include-expected \
             --baseline scripts/link_baseline.txt --report-unused-baseline \
-            --fail-on-unverifiable --report "$report" || status=$?
+            --fail-on-unverifiable --report "$report" "${args[@]}" || status=$?
           if [[ -f "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -223,7 +270,7 @@ jobs:
 
       - name: Prepare link failure report
         id: report
-        if: ${{ !cancelled() && ((steps.lychee.outcome == 'failure' && steps.lychee.outputs.exit_code != '' && steps.lychee.outputs.exit_code != '0' && hashFiles('lychee/out.md') != '') || steps.pdf.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.lychee.outcome == 'failure' || steps.pdf.outcome == 'failure') }}
         env:
           LINKS_FAILED: ${{ steps.lychee.outcome == 'failure' }}
           PDF_FAILED: ${{ steps.pdf.outcome == 'failure' }}
@@ -232,7 +279,7 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$LINKS_FAILED" == true ]]; then
-            args+=(--lychee-report lychee/out.md)
+            args+=(--lychee-report "$RUNNER_TEMP/lychee-report.md")
           fi
           if [[ "$PDF_FAILED" == true ]]; then
             args+=(--pdf-report "$RUNNER_TEMP/pdf-link-report.md")

@@ -753,6 +753,32 @@ class BaselineTriageTests(unittest.TestCase):
                       "(added 2026-06-01: `returned 403`)", rendered)
         self.assertIn("Result: passed.", rendered)
 
+    def test_removal_waits_for_the_reachability_check(self):
+        # Both checks read the baseline; an entry may still excuse the other one.
+        results = [at(self.known, VALID)]
+        baseline = baseline_of(self.known)
+        unknown = report(results, True, baseline, TODAY, ci=True, still_failing=None)
+        self.assertIn(f"- <{self.known}>: verified by this check; remove the entry if the "
+                      "link reachability check reaches it too (", unknown)
+        self.assertNotIn("now verified", unknown)
+        # Spelled differently, as a README may spell it.
+        failing = report(results, True, baseline, TODAY, ci=True,
+                         still_failing=[self.known.replace("https://", "HTTPS://") + "#top"])
+        self.assertNotIn("Baseline entries to review", failing)
+        shouting = self.known.replace("https://", "HTTPS://")
+        self.assertNotIn("Baseline entries to review",
+                         report([at(shouting, VALID)], True, baseline, TODAY, ci=True,
+                                still_failing=[self.known]))
+        other = report(results, True, baseline, TODAY, ci=True, still_failing=[self.new])
+        self.assertIn(f"- <{self.known}>: now verified; remove the entry (", other)
+
+    def test_entry_the_reachability_check_needs_still_ages(self):
+        old = TODAY - timedelta(days=BASELINE_MAX_AGE_DAYS + 1)
+        rendered = report([at(self.known, VALID)], True, baseline_of(self.known, added=old),
+                          TODAY, ci=True, still_failing=[self.known])
+        self.assertIn(f"listed for more than {BASELINE_MAX_AGE_DAYS} days", rendered)
+        self.assertNotIn("remove the entry", rendered)
+
     def test_recovery_outside_ci_does_not_advise_removal(self):
         # Entries exist because a link works from a desk but not from a runner.
         rendered = report([at(self.known, VALID)], True, baseline_of(self.known), TODAY)
@@ -796,9 +822,13 @@ class BaselineTriageTests(unittest.TestCase):
 
 
 class BaselineCliTests(FixtureCase):
-    def run_cli(self, baseline, *paths, flags=("--fail-on-unverifiable",), ci=None):
+    def run_cli(self, baseline, *paths, flags=("--fail-on-unverifiable",), ci=None,
+                unreachable=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            if unreachable is not None:
+                (root / "unreachable.txt").write_text(unreachable, encoding="utf-8")
+                flags = (*flags, "--reachability-failures", str(root / "unreachable.txt"))
             (root / "expected.txt").touch()
             (root / "baseline.txt").write_text(baseline, encoding="utf-8")
             (root / "targets.md").write_text(
@@ -844,13 +874,24 @@ class BaselineCliTests(FixtureCase):
 
     def test_removal_is_advised_only_on_github_actions(self):
         baseline = self.entry("/valid.pdf")
-        for ci, advice in (("true", "now verified; remove the entry"),
+        for ci, advice in (("true", "verified by this check; remove the entry if"),
                            (None, "verified from this network; keep the entry"),
                            ("false", "verified from this network; keep the entry")):
             with self.subTest(ci=ci):
                 result, rendered = self.run_cli(baseline, "/valid.pdf", ci=ci)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(advice, rendered)
+
+    def test_reachability_failures_decide_the_removal_advice(self):
+        baseline = self.entry("/valid.pdf")
+        result, rendered = self.run_cli(baseline, "/valid.pdf", ci="true", unreachable="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("now verified; remove the entry", rendered)
+        result, rendered = self.run_cli(baseline, "/valid.pdf", ci="true",
+                                        unreachable=f"{self.base}/valid.pdf\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("remove the entry", rendered)
+        self.assertIn("Result: passed.", rendered)
 
     def test_unused_entries_are_reported_and_not_probed(self):
         baseline = self.entry("/forbidden.pdf") + self.entry("/gone.pdf")
@@ -949,12 +990,6 @@ class AuditReportTests(unittest.TestCase):
         self.assertGreater(len(failures), 10)
         for line in failures:
             self.assertTrue(line.endswith("attempts: 3, all identical)"), line)
-
-    def test_lychee_redirect_details_are_not_included(self):
-        rendered = combine_reports(self.lychee + "\n## Redirects per input\nredirect details",
-                                   None, self.run_url)
-        self.assertIn("Link summary", rendered)
-        self.assertNotIn("redirect details", rendered)
 
 
 if __name__ == "__main__":
