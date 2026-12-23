@@ -3,7 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 import http.client
 from pathlib import Path
@@ -31,6 +31,7 @@ TRANSIENT_HTTP = {408, 425, 429, 500, 502, 503, 504}
 BROKEN_HTTP = {404, 410}
 MAX_URL_DISPLAY = 300
 MAX_HEADER_DISPLAY = 80
+MAX_REASON_DISPLAY = 120
 # Query parameters whose values are replaced before a redirect target is
 # reported: signed CDN URLs carry short-lived credentials in them.
 SENSITIVE_QUERY = re.compile(r"token|secret|sig|pass|pwd|auth|cred|session|key|jwt|policy",
@@ -271,6 +272,48 @@ def check(url, probe=probe, sleep=time.sleep):
     return replace(result, history=tuple(history))
 
 
+# A baseline entry older than this is flagged for a check from another
+# network: a host that refuses the runner looks the same once it is dead.
+BASELINE_MAX_AGE_DAYS = 365
+
+
+@dataclass(frozen=True)
+class BaselineEntry:
+    """A target known to be unverifiable from CI, and why."""
+    url: str
+    added: date
+    reason: str
+
+
+def parse_baseline(text):
+    """Parse baseline text into {url: BaselineEntry}.
+
+    Each entry is one line: URL, date added (YYYY-MM-DD) and a reason,
+    separated by whitespace. Blank lines and lines starting with # are
+    skipped; fragments are dropped, as for targets. Raises ValueError naming
+    the line number, never the line's content.
+    """
+    entries = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split(None, 2)
+        if not is_http_url(fields[0]):
+            raise ValueError(f"line {number}: URL must be HTTP(S) without userinfo")
+        try:
+            added = date.fromisoformat(fields[1])
+        except (IndexError, ValueError):
+            raise ValueError(f"line {number}: missing or invalid date (YYYY-MM-DD)") from None
+        if len(fields) < 3:
+            raise ValueError(f"line {number}: missing reason")
+        url = urldefrag(fields[0]).url
+        if url in entries:
+            raise ValueError(f"line {number}: duplicate URL")
+        entries[url] = BaselineEntry(url, added, fields[2])
+    return entries
+
+
 def verdict(result):
     """Classify a result as "verified", "broken" or "unverifiable".
 
@@ -285,10 +328,23 @@ def verdict(result):
     return "unverifiable"
 
 
-def exit_code(results, fail_on_unverifiable=False):
-    """1 if any target is broken or, when asked, unverifiable; otherwise 0."""
-    failing = {"broken", "unverifiable"} if fail_on_unverifiable else {"broken"}
-    return 1 if any(verdict(r) in failing for r in results) else 0
+def is_known(result, baseline):
+    """Whether `result` is unverifiable and its exact URL is in `baseline`.
+
+    The baseline never covers a broken target.
+    """
+    return verdict(result) == "unverifiable" and result.url in (baseline or {})
+
+
+def exit_code(results, fail_on_unverifiable=False, baseline=None):
+    """1 if any target is broken or, when asked, unverifiable and not in
+    `baseline`; otherwise 0."""
+    for result in results:
+        outcome = verdict(result)
+        if outcome == "broken" or (outcome == "unverifiable" and fail_on_unverifiable
+                                   and not is_known(result, baseline)):
+            return 1
+    return 0
 
 
 def display_url(url, limit=MAX_URL_DISPLAY):
@@ -324,6 +380,11 @@ def display_header(value, limit=MAX_HEADER_DISPLAY):
     return "`" + re.sub(r"[^A-Za-z0-9.+/;=_ -]", "?", value[:limit]) + "`"
 
 
+def display_text(value, limit=MAX_REASON_DISPLAY):
+    """Render free text from the baseline file as a code span."""
+    return "`" + re.sub(r"[^A-Za-z0-9.,:;+/=_()' -]", "?", value[:limit]) + "`"
+
+
 def diagnostics(result):
     """One-line summary: final URL, HTTP status, Content-Type, signature, attempts."""
     if result.redirects and result.final_url is not None:
@@ -346,38 +407,72 @@ def count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def report(results, fail_on_unverifiable=False):
-    """Render the Markdown summary; `fail_on_unverifiable` as for exit_code()."""
+def baseline_review(results, baseline, today):
+    """Report lines for baseline entries that no longer describe their target."""
+    lines = []
+    for r in results:
+        entry = baseline.get(r.url)
+        if entry is None:
+            continue
+        outcome = verdict(r)
+        if outcome == "verified":
+            advice = "now verified; remove the entry"
+        elif outcome == "broken":
+            advice = "now broken; replace the link and remove the entry"
+        elif today is not None and (today - entry.added).days > BASELINE_MAX_AGE_DAYS:
+            advice = (f"listed for more than {BASELINE_MAX_AGE_DAYS} days; "
+                      "check it from another network")
+        else:
+            continue
+        lines.append(f"- <{r.url}>: {advice} "
+                     f"(added {entry.added.isoformat()}: {display_text(entry.reason)})")
+    return lines
+
+
+def report(results, fail_on_unverifiable=False, baseline=None, today=None):
+    """Render the Markdown summary.
+
+    `fail_on_unverifiable` and `baseline` as for exit_code(). Unverifiable
+    targets in the baseline are counted, not listed. `today` (a date) enables
+    the age check of baseline entries.
+    """
     groups = {name: [r for r in results if verdict(r) == name]
               for name in ("verified", "broken", "unverifiable")}
-    broken, unverifiable = len(groups["broken"]), len(groups["unverifiable"])
+    new = [r for r in groups["unverifiable"] if not is_known(r, baseline)]
+    known = len(groups["unverifiable"]) - len(new)
+    broken = len(groups["broken"])
     lines = [
         "## PDF signature check",
         "",
         f"Checked {len(results)} expected PDF targets: "
         f"{len(groups['verified'])} verified, {broken} broken, "
-        f"{unverifiable} unverifiable.",
+        f"{len(groups['unverifiable'])} unverifiable"
+        f"{f' ({known} in the baseline)' if known else ''}.",
         "",
     ]
-    for name, title, note in (
-            ("broken", "Broken",
+    for failures, title, note in (
+            (groups["broken"], "Broken",
              "The server answered, and the answer is not the PDF. Replace these links."),
-            ("unverifiable", "Unverifiable",
+            (new, "Unverifiable",
              "No definite answer: blocked, timed out or failing. The link may still "
              "work in a browser.")):
-        if groups[name]:
+        if failures:
             lines.extend([f"### {title}", "", note, ""])
-            for r in groups[name]:
+            for r in failures:
                 # One line per failure, so truncating a report never separates
                 # a URL from its diagnostics. Remotely supplied fields pass
                 # through display_url()/display_header(); body text is never
                 # included.
                 lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
-    failed = exit_code(results, fail_on_unverifiable)
+    review = baseline_review(results, baseline or {}, today)
+    if review:
+        lines.extend(["### Baseline entries to review", "", *review, ""])
+    failed = exit_code(results, fail_on_unverifiable, baseline)
     causes = [count(broken, "broken target")] if broken else []
-    if unverifiable and (fail_on_unverifiable or not failed):
-        causes.append(count(unverifiable, "unverifiable target"))
+    if new and (fail_on_unverifiable or not failed):
+        causes.append(count(len(new), "unverifiable target")
+                      + ("" if baseline is None else " not in the baseline"))
     outcome = "failed" if failed else "passed"
     lines.extend([f"Result: {outcome}{', with ' + ' and '.join(causes) if causes else ''}.", ""])
     return "\n".join(lines)
@@ -392,17 +487,31 @@ def main():
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--fail-on-unverifiable", action="store_true",
                         help="also fail when a target gives no definite answer")
+    parser.add_argument("--baseline", type=Path,
+                        help="file of targets known to be unverifiable from CI")
+    parser.add_argument("--include-baseline", action="store_true",
+                        help="also check the expected PDFs listed in the baseline")
     args = parser.parse_args()
     explicit = list(read_targets(args.expected_file))
     if any(not is_http_url(url) for url in explicit):
         parser.error("expected-file entries must be HTTP(S) URLs without userinfo")
-    targets = pdf_targets(read_targets(args.input), explicit, args.include_expected)
+    baseline = None
+    if args.baseline is not None:
+        try:
+            baseline = parse_baseline(args.baseline.read_text(encoding="utf-8"))
+        except ValueError as error:
+            parser.error(f"{args.baseline}: {error}")
+    urls = list(read_targets(args.input))
+    if args.include_baseline:
+        urls.extend(baseline or {})
+    targets = pdf_targets(urls, explicit, args.include_expected)
     with ThreadPoolExecutor(max_workers=WORKERS) as workers:
         results = list(workers.map(check, targets))
-    rendered = report(results, args.fail_on_unverifiable)
+    rendered = report(results, args.fail_on_unverifiable, baseline,
+                      datetime.now(timezone.utc).date())
     args.report.write_text(rendered, encoding="utf-8")
     print(rendered)
-    return exit_code(results, args.fail_on_unverifiable)
+    return exit_code(results, args.fail_on_unverifiable, baseline)
 
 
 if __name__ == "__main__":

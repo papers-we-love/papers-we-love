@@ -1,7 +1,7 @@
 """Offline tests; the HTTP fixture serves synthetic bytes, not real PDFs."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from io import BytesIO
 from pathlib import Path
@@ -12,10 +12,11 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from check_pdf_links import (BACKOFF, MAX_ATTEMPTS, MAX_REDIRECTS, MAX_RETRY_AFTER,
-                             MAX_URL_DISPLAY, Result, check, display_header, display_url,
-                             exit_code, parse_retry_after, pdf_targets, probe, read_targets,
-                             report, retry_delay, verdict)
+from check_pdf_links import (BACKOFF, BASELINE_MAX_AGE_DAYS, MAX_ATTEMPTS, MAX_REDIRECTS,
+                             MAX_RETRY_AFTER, MAX_URL_DISPLAY, BaselineEntry, Result, check,
+                             display_header, display_url, exit_code, is_known, parse_baseline,
+                             parse_retry_after, pdf_targets, probe, read_targets, report,
+                             retry_delay, verdict)
 from prepare_link_report import REPORT_LIMIT, combine_reports, read_report
 
 
@@ -570,6 +571,215 @@ class VerdictTests(FixtureCase):
         result, rendered = self.run_cli("/valid.pdf")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Result: passed.", rendered)
+
+
+TODAY = date(2026, 12, 23)
+
+
+def at(url, result):
+    """`result` as if it had been obtained for `url`."""
+    return Result(url, result.status, result.detail, http_status=result.http_status)
+
+
+def baseline_of(*urls, added=TODAY, reason="blocks automated clients"):
+    return {url: BaselineEntry(url, added, reason) for url in urls}
+
+
+class BaselineParseTests(unittest.TestCase):
+    def test_entries_comments_and_fragments(self):
+        parsed = parse_baseline(
+            "# URL, date added, reason\n"
+            "\n"
+            "https://example.test/a.pdf 2026-12-23 returns 403 to GitHub runners\n"
+            "https://example.test/b.pdf#page=2\t2025-01-31\tTLS chain incomplete\n")
+        self.assertEqual(parsed, {
+            "https://example.test/a.pdf": BaselineEntry(
+                "https://example.test/a.pdf", date(2026, 12, 23),
+                "returns 403 to GitHub runners"),
+            "https://example.test/b.pdf": BaselineEntry(
+                "https://example.test/b.pdf", date(2025, 1, 31), "TLS chain incomplete"),
+        })
+        self.assertEqual(parse_baseline(""), {})
+
+    def test_malformed_lines_name_their_line_number(self):
+        valid = "https://example.test/a.pdf 2026-12-23 blocked\n"
+        for line, problem in (
+                ("https://example.test/b.pdf", "date"),
+                ("https://example.test/b.pdf 2026-12-23", "reason"),
+                ("https://example.test/b.pdf 2026-13-01 blocked", "date"),
+                ("https://example.test/b.pdf 23/12/2026 blocked", "date"),
+                ("ftp://example.test/b.pdf 2026-12-23 blocked", "URL"),
+                ("https://user:secret@example.test/b.pdf 2026-12-23 blocked", "URL"),
+                ("https://example.test/a.pdf 2026-12-24 listed twice", "duplicate"),
+                ("https://example.test/a.pdf#other 2026-12-24 listed twice", "duplicate")):
+            with self.subTest(line=line):
+                with self.assertRaises(ValueError) as caught:
+                    parse_baseline(valid + "# comment\n" + line + "\n")
+                self.assertIn("line 3", str(caught.exception))
+                self.assertIn(problem, str(caught.exception))
+                self.assertNotIn("secret", str(caught.exception))
+
+    def test_committed_baseline_is_well_formed(self):
+        path = Path(__file__).with_name("link_baseline.txt")
+        entries = parse_baseline(path.read_text(encoding="utf-8"))
+        for entry in entries.values():
+            self.assertLessEqual(entry.added, date.today())
+
+
+class BaselineTriageTests(unittest.TestCase):
+    known = "https://example.test/known.pdf"
+    new = "https://example.test/new.pdf"
+
+    def test_baselined_unverifiable_target_passes_a_strict_check(self):
+        results = [VALID, at(self.known, BLOCKED)]
+        self.assertEqual(exit_code(results, True), 1)
+        self.assertEqual(exit_code(results, True, baseline_of(self.known)), 0)
+        self.assertEqual(exit_code(results, True, {}), 1)
+
+    def test_known_means_unverifiable_and_listed(self):
+        baseline = baseline_of(self.known)
+        self.assertTrue(is_known(at(self.known, BLOCKED), baseline))
+        self.assertFalse(is_known(at(self.new, BLOCKED), baseline))
+        self.assertFalse(is_known(at(self.known, BLOCKED), None))
+        for other in (VALID, MISMATCH, NOT_FOUND):
+            with self.subTest(detail=other.detail):
+                self.assertFalse(is_known(at(self.known, other), baseline))
+
+    def test_baseline_covers_exact_urls_only(self):
+        results = [at(self.known, BLOCKED), at(self.new, BLOCKED)]
+        self.assertEqual(exit_code(results, True, baseline_of(self.known)), 1)
+        self.assertEqual(exit_code(results, False, baseline_of(self.known)), 0)
+
+    def test_baseline_never_excuses_a_broken_target(self):
+        for broken in (MISMATCH, NOT_FOUND):
+            for strict in (False, True):
+                with self.subTest(detail=broken.detail, strict=strict):
+                    self.assertEqual(exit_code([at(self.known, broken)], strict,
+                                               baseline_of(self.known)), 1)
+
+    def test_known_targets_are_counted_but_not_listed(self):
+        rendered = report([VALID, at(self.known, BLOCKED), at(self.new, BLOCKED)], True,
+                          baseline_of(self.known), TODAY)
+        self.assertIn("1 verified, 0 broken, 2 unverifiable (1 in the baseline).", rendered)
+        self.assertIn(f"- <{self.new}>: HTTP 403 (", rendered)
+        self.assertNotIn(self.known, rendered)
+        self.assertIn("Result: failed, with 1 unverifiable target not in the baseline.",
+                      rendered)
+
+    def test_only_known_targets_is_a_clean_strict_pass(self):
+        rendered = report([VALID, at(self.known, BLOCKED)], True, baseline_of(self.known), TODAY)
+        self.assertIn("1 unverifiable (1 in the baseline).", rendered)
+        self.assertNotIn("###", rendered)
+        self.assertIn("Result: passed.", rendered)
+
+    def test_report_without_a_baseline_is_unchanged(self):
+        rendered = report([at(self.new, BLOCKED)], True)
+        self.assertIn("0 verified, 0 broken, 1 unverifiable.", rendered)
+        self.assertIn("Result: failed, with 1 unverifiable target.", rendered)
+        self.assertNotIn("baseline", rendered)
+
+    def test_recovered_entry_is_suggested_for_removal_without_failing(self):
+        baseline = baseline_of(self.known, added=date(2026, 6, 1), reason="returned 403")
+        results = [at(self.known, VALID)]
+        rendered = report(results, True, baseline, TODAY)
+        self.assertEqual(exit_code(results, True, baseline), 0)
+        self.assertIn("### Baseline entries to review", rendered)
+        self.assertIn(f"- <{self.known}>: now verified; remove the entry "
+                      "(added 2026-06-01: `returned 403`)", rendered)
+        self.assertIn("Result: passed.", rendered)
+
+    def test_broken_entry_is_listed_as_broken_and_for_removal(self):
+        rendered = report([at(self.known, NOT_FOUND)], True, baseline_of(self.known), TODAY)
+        broken, review = rendered.split("### Baseline entries to review")
+        self.assertIn("### Broken", broken)
+        self.assertIn(f"- <{self.known}>: HTTP 404 (", broken)
+        self.assertIn(f"- <{self.known}>: now broken; replace the link and remove the entry "
+                      "(added 2026-12-23: `blocks automated clients`)", review)
+
+    def test_old_entries_are_flagged_for_a_recheck(self):
+        limit = timedelta(days=BASELINE_MAX_AGE_DAYS)
+        old, recent = "https://example.test/old.pdf", "https://example.test/recent.pdf"
+        baseline = {**baseline_of(old, added=TODAY - limit - timedelta(days=1)),
+                    **baseline_of(recent, added=TODAY - limit)}
+        results = [at(old, BLOCKED), at(recent, BLOCKED)]
+        rendered = report(results, True, baseline, TODAY)
+        self.assertEqual(exit_code(results, True, baseline), 0)
+        self.assertIn(f"- <{old}>: listed for more than {BASELINE_MAX_AGE_DAYS} days; "
+                      "check it from another network (added 2025-12-22: "
+                      "`blocks automated clients`)", rendered)
+        self.assertNotIn(recent, rendered)
+
+    def test_entries_for_unchecked_urls_are_ignored(self):
+        rendered = report([VALID], True, baseline_of(self.known, added=date(2020, 1, 1)), TODAY)
+        self.assertNotIn("baseline", rendered.lower())
+
+    def test_reason_cannot_inject_markup(self):
+        baseline = baseline_of(self.known, reason="see `x` <b>@octocat</b> [l](http://e.test) |")
+        line = next(l for l in report([at(self.known, VALID)], True, baseline, TODAY).splitlines()
+                    if l.startswith("- <"))
+        reason = line.split("(added 2026-12-23: ", 1)[1]
+        self.assertRegex(reason, r"^`[^`<>\[\]|@]*`\)$")
+        self.assertIn("octocat", reason)
+
+
+class BaselineCliTests(FixtureCase):
+    def run_cli(self, baseline, *paths, flags=("--fail-on-unverifiable",)):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "expected.txt").touch()
+            (root / "baseline.txt").write_text(baseline, encoding="utf-8")
+            (root / "targets.md").write_text(
+                "".join(f"- <{self.base}{path}>\n" for path in paths), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("check_pdf_links.py")),
+                 "--input", str(root / "targets.md"), "--expected-file",
+                 str(root / "expected.txt"), "--report", str(root / "report.md"),
+                 "--baseline", str(root / "baseline.txt"), *flags],
+                capture_output=True, text=True)
+            report_path = root / "report.md"
+            return result, report_path.read_text(encoding="utf-8") if report_path.exists() else ""
+
+    def entry(self, path):
+        return f"{self.base}{path} {date.today().isoformat()} fixture refuses clients\n"
+
+    def test_baselined_target_passes_the_strict_check(self):
+        result, rendered = self.run_cli(self.entry("/forbidden.pdf"), "/valid.pdf",
+                                        "/forbidden.pdf")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 unverifiable (1 in the baseline).", rendered)
+        self.assertIn("Result: passed.", rendered)
+
+    def test_empty_baseline_still_fails_the_strict_check(self):
+        result, rendered = self.run_cli("# no entries\n", "/valid.pdf", "/forbidden.pdf")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Result: failed, with 1 unverifiable target not in the baseline.",
+                      rendered)
+
+    def test_baselined_target_that_is_gone_fails(self):
+        result, rendered = self.run_cli(self.entry("/gone.pdf"), "/gone.pdf")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("now broken; replace the link and remove the entry", rendered)
+
+    def test_malformed_baseline_is_a_usage_error(self):
+        result, rendered = self.run_cli("not-a-url 2026-12-23 reason\n", "/valid.pdf")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("line 1", result.stderr)
+        self.assertEqual(rendered, "")
+        self.assertEqual(HTTPFixture.requests, [])
+
+    def test_baseline_entries_are_checked_only_on_request(self):
+        baseline = self.entry("/forbidden.pdf") + self.entry("/landing")
+        result, rendered = self.run_cli(baseline, "/valid.pdf")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([r[0] for r in HTTPFixture.requests], ["/valid.pdf"])
+        HTTPFixture.requests.clear()
+        result, rendered = self.run_cli(baseline, "/valid.pdf",
+                                        flags=("--fail-on-unverifiable", "--include-baseline"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # /landing is not an expected PDF, so it is not this checker's to probe.
+        self.assertEqual(sorted(r[0] for r in HTTPFixture.requests),
+                         ["/forbidden.pdf", "/valid.pdf"])
+        self.assertIn("Checked 2 expected PDF targets", rendered)
 
 
 class AuditReportTests(unittest.TestCase):
