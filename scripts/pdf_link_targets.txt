@@ -2,3 +2,4 @@
 # Only use for direct PDF representations, not publisher/abstract landing pages.
 # Ordinary .pdf paths (except GitHub viewers), arXiv PDF routes, and
 # CiteSeerX PDF download routes are detected automatically. Fragments are ignored.
+https://dataverse.jpl.nasa.gov/api/access/datafile/3548
