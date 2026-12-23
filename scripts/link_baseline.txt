@@ -8,3 +8,29 @@
 # Only list a link after opening it by hand. An entry excuses a link that
 # gives no definite answer; it never excuses HTTP 404 or 410, or a response
 # that is not a PDF. See scripts/README.md.
+
+http://cseweb.ucsd.edu/~vahdat/papers/mop.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://people.csail.mit.edu/jrb/Projects/dexprs.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://people.csail.mit.edu/matei/papers/2013/sosp_sparrow.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://studies.ac.upc.es/doctorat/ENGRAP/hotos-jeremiad.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S08/lectures/kajiya.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://www.dna.caltech.edu/courses/cs191/paperscs191/turing.pdf 2026-12-23 times out from GitHub runners; opened from another network
+http://www.proun-game.com/Oogst3D/CODING/InteriorMapping/InteriorMapping.pdf 2026-12-23 connection fails from GitHub runners; opened from another network
+http://www.ssw.uni-linz.ac.at/General/Staff/TW/Wuerthinger05Train.pdf 2026-12-23 connection fails from GitHub runners; opened from another network
+https://ecommons.cornell.edu/bitstream/handle/1813/7341/98-1687.pdf 2026-12-23 returns HTTP 405 to GitHub runners; opened from another network
+https://hd.media.mit.edu/tech-reports/TR-321.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://neilsloane.com/doc/Me109.pdf 2026-12-23 connection fails from GitHub runners; opened from another network
+https://pdos.csail.mit.edu/6.1810/2019/readings/adams06vmware.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://people.cs.kuleuven.be/~tom.schrijvers/Research/papers/mpc2015.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://people.csail.mit.edu/nickolai/papers/clements-sc.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://people.csail.mit.edu/shanir/publications/disc2008_submission_98.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://scholar.google.com/citations?view_op=top_venues&hl=en&vq=eng 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network
+https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network
+https://www.cs.drexel.edu/~david/Classes/CS586/Papers/p343-whitted.pdf 2026-12-23 GitHub runners do not trust its certificate chain; opened from another network
+https://www.cs.williams.edu/~freund/cs334/static/auxread/OriginalJavaWhitepaper.pdf 2026-12-23 GitHub runners do not trust its certificate chain; opened from another network
+https://www.iacr.org/museum/shannon/shannon45.pdf 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network
+https://www.ppsloan.org/publications/bs.pdf 2026-12-23 times out from GitHub runners; opened from another network
+https://www.rand.org/content/dam/rand/pubs/papers/2005/P172.pdf 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network
+https://www2.math.upenn.edu/~ghrist/EAT/EATchapter9.pdf 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network
+https://www2.math.upenn.edu/~ghrist/preprints/ATSN.pdf 2026-12-23 returns HTTP 403 to GitHub runners; opened from another network

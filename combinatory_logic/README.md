@@ -5,7 +5,7 @@
 
 * [Combinatorial Analysis and Computers]
    by Marshall Hall Jr. and Donald E. Knuth (1965).
-   Note: the archived copy linked here is currently unavailable and no open copy is known;
+   Note: the link is an archived copy, as no live open copy is known;
    the paper appeared in *The American Mathematical Monthly* 72(2), pp. 21–28
    ([JSTOR](https://doi.org/10.2307/2313307)).
 
@@ -14,4 +14,4 @@
 [DOI]:
     https://doi.org/10.1017/S0956796802004483
 [Combinatorial Analysis and Computers]:
-     https://web.archive.org/web/20170904072400/http://poncelet.math.nthu.edu.tw/disk5/js/computer/hall-knuth.pdf
+     https://web.archive.org/web/20170904072400id_/http://poncelet.math.nthu.edu.tw/disk5/js/computer/hall-knuth.pdf

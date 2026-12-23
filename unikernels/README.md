@@ -32,7 +32,7 @@
 * [Maximizing hypervisor scalability using minimal virtual machines](https://hdl.handle.net/10642/2009)
 * [Breaking up is hard to do: security and functionality in a commodity hypervisor](https://open.library.ubc.ca/media/download/pdf/24/1.0052016/1)
 * [A case for high performance computing with virtual machines](http://mvapich.cse.ohio-state.edu/static/media/publications/abstract/huangwei-ics06.pdf)
-* [Comparing the robustness of POSIX operating systems](https://users.ece.cmu.edu/~koopman/ballista/ftcs99/ftcs99.pdf)
+* [Comparing the robustness of POSIX operating systems](https://web.archive.org/web/20241009221855id_/http://users.ece.cmu.edu/~koopman/ballista/ftcs99/ftcs99.pdf)
 * [Exploring the Design Space of Combining Linux with Lightweight Kernels for Extreme Scale Computing](https://bgerofi.github.io/papers/bgerofi-ross15.pdf)
 * [Using kernel hypervisors to secure applications](https://ieeexplore.ieee.org/abstract/document/646188)
 

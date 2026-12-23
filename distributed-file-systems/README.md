@@ -8,7 +8,7 @@
 
 * [Ceph](https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf)
 
-* [Coda](http://www.coda.cs.cmu.edu/ljpaper/lj.html)
+* [Coda](https://www.linuxjournal.com/article/2390)
 
 * [Frangipani](https://doi.org/10.1145/268998.266694)
 
