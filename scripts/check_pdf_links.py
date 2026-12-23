@@ -2,13 +2,15 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import http.client
 from pathlib import Path
 import re
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, unquote, urldefrag, urljoin, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urldefrag, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
@@ -17,13 +19,42 @@ REDIRECTS = {301, 302, 303, 307, 308}
 MAX_REDIRECTS = 5
 TIMEOUT = 10
 WORKERS = 8
+# Retry policy. A target costs at most MAX_ATTEMPTS probes and
+# MAX_ATTEMPTS - 1 sleeps of at most MAX_RETRY_AFTER seconds each.
+MAX_ATTEMPTS = 3
+BACKOFF = 1  # seconds before the second attempt; doubles per attempt
+MAX_RETRY_AFTER = 30
+# HTTP statuses that describe a temporary condition rather than a dead URL.
+TRANSIENT_HTTP = {408, 425, 429, 500, 502, 503, 504}
+MAX_URL_DISPLAY = 300
+MAX_HEADER_DISPLAY = 80
+# Query parameters whose values are replaced before a redirect target is
+# reported: signed CDN URLs carry short-lived credentials in them.
+SENSITIVE_QUERY = re.compile(r"token|secret|sig|pass|pwd|auth|cred|session|key|jwt|policy",
+                             re.IGNORECASE)
 
 
 @dataclass(frozen=True)
 class Result:
+    """Outcome of checking one target.
+
+    `status` is "valid", "mismatch" (a response arrived and is not a PDF) or
+    "unavailable" (no response could be verified). `detail`, `signature` and
+    `history` hold only fixed strings, HTTP status codes and exception class
+    names. `final_url` and `content_type` are remotely supplied: render them
+    only through display_url() and display_header().
+    """
     url: str
     status: str
     detail: str
+    final_url: str | None = None
+    redirects: int = 0
+    http_status: int | None = None
+    content_type: str | None = None
+    signature: str = "not checked"  # "present", "absent" or "not checked"
+    transient: bool = False  # an unavailable result that a retry may resolve
+    retry_after: float | None = None  # seconds requested by the server
+    history: tuple = ()  # detail of each attempt, oldest first
 
 
 def is_http_url(url):
@@ -95,6 +126,35 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def parse_retry_after(value, now):
+    """Seconds requested by a Retry-After header, or None if absent/invalid.
+
+    Accepts delay-seconds or an HTTP-date relative to `now` (aware datetime).
+    """
+    value = (value or "").strip()
+    if re.fullmatch(r"[0-9]+", value):
+        return int(value) if len(value) <= 9 else float("inf")
+    try:
+        when = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return max(0.0, (when - now).total_seconds())
+
+
+def retry_delay(attempt, retry_after):
+    """Seconds to wait after failed attempt number `attempt` (from 1).
+
+    Exponential backoff, extended to the server's Retry-After when that is
+    longer, and never more than MAX_RETRY_AFTER.
+    """
+    delay = BACKOFF * 2 ** (attempt - 1)
+    if retry_after is not None:
+        delay = max(delay, retry_after)
+    return min(delay, MAX_RETRY_AFTER)
+
+
 def probe(url, timeout=TIMEOUT, opener=None):
     """Return a valid/mismatch/unavailable result for one bounded probe."""
     opener = opener or build_opener(ProxyHandler({}), NoRedirect())
@@ -102,9 +162,17 @@ def probe(url, timeout=TIMEOUT, opener=None):
     use_range = True
     redirects = 0
 
+    def result(status, detail, headers=None, http_status=None, **fields):
+        headers = headers if headers is not None else {}
+        return Result(url, status, detail, final_url=current, redirects=redirects,
+                      http_status=http_status, content_type=headers.get("Content-Type"),
+                      retry_after=parse_retry_after(headers.get("Retry-After"),
+                                                    datetime.now(timezone.utc)),
+                      **fields)
+
     while True:
         if not is_http_url(current):
-            return Result(url, "unavailable", "non-HTTP(S) or credentialed URL")
+            return result("unavailable", "non-HTTP(S) or credentialed URL")
         headers = {
             "Accept-Encoding": "identity",
             "User-Agent": "PapersWeLove-PDF-Link-Check/1.0",
@@ -113,44 +181,53 @@ def probe(url, timeout=TIMEOUT, opener=None):
             headers["Range"] = "bytes=0-4"
         try:
             with opener.open(Request(current, headers=headers), timeout=timeout) as response:
+                def unavailable(detail, transient=False):
+                    return result("unavailable", detail, response.headers, response.status,
+                                  transient=transient)
+
                 if response.status not in (200, 206):
-                    return Result(url, "unavailable", f"unexpected HTTP {response.status}")
+                    return unavailable(f"unexpected HTTP {response.status}")
                 if response.headers.get("Content-Encoding", "identity").lower() != "identity":
-                    return Result(url, "unavailable", "server returned encoded content")
+                    return unavailable("server returned encoded content")
                 if response.status == 206:
                     content_range = response.headers.get("Content-Range", "")
                     match = re.fullmatch(r"bytes 0-([0-9]+)/(?:([0-9]+)|\*)", content_range)
                     if not match:
-                        return Result(url, "unavailable", "invalid or nonzero-start Content-Range")
+                        return unavailable("invalid or nonzero-start Content-Range")
                     end = int(match[1])
                     if match[2] is not None and end >= int(match[2]):
-                        return Result(url, "unavailable", "invalid Content-Range")
+                        return unavailable("invalid Content-Range")
                     if end < len(SIGNATURE) - 1:
-                        return Result(url, "unavailable", "partial response does not cover PDF signature")
+                        return unavailable("partial response does not cover PDF signature")
                 # A 200 response may ignore Range. Read just the signature,
                 # then close the response; never parse or save the document.
                 prefix = response.read(len(SIGNATURE))
                 if prefix == SIGNATURE:
-                    return Result(url, "valid", "PDF signature")
+                    return result("valid", "PDF signature", response.headers, response.status,
+                                  signature="present")
                 if len(prefix) < len(SIGNATURE):
                     # HTTPResponse.read(n) can return fewer than n bytes on
                     # premature EOF without raising IncompleteRead. Retry
                     # if the server promised more bytes than it delivered.
                     length = response.headers.get("Content-Length")
                     if response.status == 206 or (length is not None and int(length) > len(prefix)):
-                        return Result(url, "unavailable", "response ended before signature could be verified")
-                return Result(url, "mismatch", "response does not begin with %PDF-")
+                        return unavailable("response ended before signature could be verified",
+                                           transient=True)
+                return result("mismatch", "response does not begin with %PDF-",
+                              response.headers, response.status, signature="absent")
         except HTTPError as error:
             code = error.code
-            location = error.headers.get("Location")
+            error_headers = error.headers
+            location = error_headers.get("Location")
             error.close()
             if code in REDIRECTS and location:
                 if redirects >= MAX_REDIRECTS:
-                    return Result(url, "unavailable", "too many redirects")
+                    return result("unavailable", "too many redirects", error_headers, code)
                 try:
-                    current = urljoin(current, location)
+                    target = urljoin(current, location)
                 except ValueError:
-                    return Result(url, "unavailable", "invalid redirect URL")
+                    return result("unavailable", "invalid redirect URL", error_headers, code)
+                current = target
                 redirects += 1
                 continue
             if code == 416 and use_range:
@@ -158,18 +235,88 @@ def probe(url, timeout=TIMEOUT, opener=None):
                 # works. The fallback still reads only five bytes.
                 use_range = False
                 continue
-            return Result(url, "unavailable", f"HTTP {code}")
-        except (URLError, OSError, http.client.HTTPException, ValueError) as error:
-            return Result(url, "unavailable", type(error).__name__)
+            return result("unavailable", f"HTTP {code}", error_headers, code,
+                          transient=code in TRANSIENT_HTTP)
+        except ValueError as error:
+            # Malformed URL or header values: the same request fails the same way.
+            return result("unavailable", type(error).__name__)
+        except (URLError, OSError, http.client.HTTPException) as error:
+            # Timeouts, resets and DNS or TLS failures.
+            return result("unavailable", type(error).__name__, transient=True)
 
 
-def check(url):
-    # Retry connectivity failures once, but never retry verified non-PDF data.
-    result = probe(url)
-    if result.status == "unavailable":
-        time.sleep(0.25)
+def should_retry(result):
+    """Retry transient failures, and non-PDF responses in case they are a
+    temporary page served with HTTP 200. Valid and permanent results are final."""
+    return result.status == "mismatch" or (result.status == "unavailable" and result.transient)
+
+
+def check(url, probe=probe, sleep=time.sleep):
+    """Probe `url` up to MAX_ATTEMPTS times; return the last result with the
+    detail of every attempt in `history`.
+
+    A mismatch is only reported after the final attempt still returned a
+    non-PDF response; `history` shows whether every attempt agreed.
+    """
+    history = []
+    for attempt in range(1, MAX_ATTEMPTS + 1):
         result = probe(url)
-    return result
+        history.append(result.detail)
+        if attempt == MAX_ATTEMPTS or not should_retry(result):
+            break
+        sleep(retry_delay(attempt, result.retry_after))
+    return replace(result, history=tuple(history))
+
+
+def display_url(url, limit=MAX_URL_DISPLAY):
+    """Render a remotely supplied URL for a Markdown code span.
+
+    Drops userinfo and the fragment, redacts values of SENSITIVE_QUERY
+    parameters, percent-encodes everything outside a conservative URL
+    alphabet (control characters, whitespace, backticks, Markdown and HTML
+    punctuation, non-ASCII) and bounds the length.
+    """
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return "invalid URL"
+    pairs = []
+    for pair in parts.query.split("&"):
+        name, separator, value = pair.partition("=")
+        if value and SENSITIVE_QUERY.search(unquote(name)):
+            value = "REDACTED"
+        pairs.append(name + separator + value)
+    text = f"{parts.scheme}://{parts.netloc.rpartition('@')[2]}{parts.path}"
+    if parts.query:
+        text += "?" + "&".join(pairs)
+    text = quote(text, safe=":/?&=%+,;@[]~")
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def display_header(value, limit=MAX_HEADER_DISPLAY):
+    """Render a remotely supplied header value as a code span, or "none"."""
+    value = (value or "").strip()
+    if not value:
+        return "none"
+    return "`" + re.sub(r"[^A-Za-z0-9.+/;=_ -]", "?", value[:limit]) + "`"
+
+
+def diagnostics(result):
+    """One-line summary: final URL, HTTP status, Content-Type, signature, attempts."""
+    if result.redirects and result.final_url is not None:
+        plural = "" if result.redirects == 1 else "s"
+        final = f"`{display_url(result.final_url)}` after {result.redirects} redirect{plural}"
+    else:
+        final = "unchanged"
+    history = result.history or (result.detail,)
+    attempts = str(len(history))
+    if len(history) > 1:
+        attempts += (", all identical" if len(set(history)) == 1
+                     else f" ({'; '.join(history)})")
+    status = "none" if result.http_status is None else int(result.http_status)
+    return (f"final URL: {final}; HTTP status: {status}; "
+            f"Content-Type: {display_header(result.content_type)}; "
+            f"signature: {result.signature}; attempts: {attempts}")
 
 
 def report(results):
@@ -189,9 +336,11 @@ def report(results):
         if failures:
             lines.extend([f"### {title}", ""])
             for r in failures:
-                # Only fixed diagnostic strings and HTTP status codes are
-                # included; never place remotely supplied body text in CI logs.
-                lines.append(f"- <{r.url}>: {r.detail}")
+                # One line per failure, so truncating a report never separates
+                # a URL from its diagnostics. Remotely supplied fields pass
+                # through display_url()/display_header(); body text is never
+                # included.
+                lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
     return "\n".join(lines)
 

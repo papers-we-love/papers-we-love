@@ -41,13 +41,41 @@ preserved.
 The checker requests bytes 0–4 and reads only the first five response bytes,
 even if a server ignores the Range header. It verifies the `%PDF-` signature
 rather than relying on Content-Type or HTTP success alone. It follows at most
-five redirects, uses a 10-second socket timeout and retries unavailable
-targets once, including transfers that end before the promised signature
-bytes arrive. A format mismatch and an unavailable target both fail the
-check, but are reported separately. The audit issue preserves both the
-Lychee and PDF failure summaries when truncating large reports.
-This is a signature check, not a
+five redirects and uses a 10-second socket timeout. A format mismatch and
+an unavailable target both fail the check, but are reported separately. The
+audit issue preserves both the Lychee and PDF failure summaries when
+truncating large reports. This is a signature check, not a
 complete PDF validation or verification of the paper's identity.
+
+Each target gets at most three attempts. Transient failures are retried:
+timeouts and other network errors, HTTP 408, 425, 429, 500, 502, 503 and
+504, and transfers that end before the promised signature bytes arrive. A
+non-PDF response is retried too, in case it is a temporary maintenance page
+served with HTTP 200. Other failures, such as HTTP 403/404 or a redirect
+loop, are final after one attempt. The wait between attempts starts at one
+second and doubles; a longer `Retry-After` is honored up to 30 seconds. The
+result of the last attempt is the one reported.
+
+### Reading a failure
+
+Every failure is one line in the workflow summary and the audit issue:
+
+```
+- <https://example.org/paper.pdf>: response does not begin with %PDF- (final URL: `https://example.org/landing` after 1 redirect; HTTP status: 200; Content-Type: `text/html`; signature: absent; attempts: 3, all identical)
+```
+
+- A mismatch with `all identical` attempts is reproducible: the URL now
+  serves something else, typically a landing page, and needs replacing.
+- `attempts: 1` on an unavailable target means a permanent answer such as
+  HTTP 404; the URL is most likely obsolete.
+- Several attempts ending in a timeout, HTTP 5xx or 429, or attempts that
+  disagree (each is then listed), point to a transient problem or bot
+  protection. Re-run before replacing the link.
+
+The final URL and Content-Type come from the remote server. They are shown
+as code, with credentials removed, the values of token-like query
+parameters replaced by `REDACTED`, unusual characters escaped and the
+length bounded. Response bodies are never logged.
 
 To test locally (no external requests):
 
