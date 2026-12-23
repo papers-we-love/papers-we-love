@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import unquote, urldefrag, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urldefrag, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
@@ -45,8 +45,32 @@ def read_targets(path):
             yield line
 
 
+def is_expected_pdf(url):
+    parts = urlsplit(url)
+    host = parts.hostname
+    path = unquote(parts.path)
+    query = parse_qs(parts.query)
+    # GitHub's blob URLs are intentional HTML viewers, including many of our
+    # :scroll: entries. Raw URLs (including ?raw=true) are still direct PDFs.
+    segments = path.split("/")
+    if host in {"github.com", "www.github.com"} and len(segments) >= 5 and segments[3] == "blob":
+        if "true" not in query.get("raw", []):
+            return False
+    if path.lower().endswith(".pdf"):
+        return True
+    # Recognize unambiguous direct-download routes already used in the repo;
+    # do not infer PDF intent from arbitrary query strings or abstract URLs.
+    if host in {"arxiv.org", "www.arxiv.org", "export.arxiv.org"}:
+        return bool(re.fullmatch(
+            r"/pdf/(?:[0-9]{4}\.[0-9]{4,5}|[a-zA-Z][a-zA-Z0-9.-]*/[0-9]{7})(?:v[0-9]+)?/?",
+            path,
+        ))
+    return (host == "citeseerx.ist.psu.edu" and path == "/viewdoc/download"
+            and "pdf" in query.get("type", []))
+
+
 def pdf_targets(urls, explicit=(), include_explicit=False):
-    """Select HTTP(S) .pdf paths or explicitly declared PDF targets.
+    """Select expected direct PDFs, plus explicitly declared PDF targets.
 
     Ignore fragments (not sent to the server), but preserve distinct queries.
     Extensionless landing pages and query values merely containing '.pdf'
@@ -58,7 +82,7 @@ def pdf_targets(urls, explicit=(), include_explicit=False):
         if not is_http_url(url):
             continue
         url = urldefrag(url).url
-        if url in expected or unquote(urlsplit(url).path).lower().endswith(".pdf"):
+        if url in expected or is_expected_pdf(url):
             targets.add(url)
     return sorted(targets)
 
@@ -95,13 +119,26 @@ def probe(url, timeout=TIMEOUT, opener=None):
                     return Result(url, "unavailable", "server returned encoded content")
                 if response.status == 206:
                     content_range = response.headers.get("Content-Range", "")
-                    if not re.fullmatch(r"bytes 0-[0-9]+/(?:[0-9]+|\*)", content_range):
+                    match = re.fullmatch(r"bytes 0-([0-9]+)/(?:([0-9]+)|\*)", content_range)
+                    if not match:
                         return Result(url, "unavailable", "invalid or nonzero-start Content-Range")
+                    end = int(match[1])
+                    if match[2] is not None and end >= int(match[2]):
+                        return Result(url, "unavailable", "invalid Content-Range")
+                    if end < len(SIGNATURE) - 1:
+                        return Result(url, "unavailable", "partial response does not cover PDF signature")
                 # A 200 response may ignore Range. Read just the signature,
                 # then close the response; never parse or save the document.
                 prefix = response.read(len(SIGNATURE))
                 if prefix == SIGNATURE:
                     return Result(url, "valid", "PDF signature")
+                if len(prefix) < len(SIGNATURE):
+                    # HTTPResponse.read(n) can return fewer than n bytes on
+                    # premature EOF without raising IncompleteRead. Retry
+                    # if the server promised more bytes than it delivered.
+                    length = response.headers.get("Content-Length")
+                    if response.status == 206 or (length is not None and int(length) > len(prefix)):
+                        return Result(url, "unavailable", "response ended before signature could be verified")
                 return Result(url, "mismatch", "response does not begin with %PDF-")
         except HTTPError as error:
             code = error.code
