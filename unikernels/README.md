@@ -6,7 +6,7 @@
 * [Two years of experience with a μ-Kernel based OS](https://dl.acm.org/citation.cfm?id=122124)
 * [A persistent system in real use-experiences of the first 13 years](https://os.itec.kit.edu/downloads/publ_1993_liedtke_persistent-system-in-real-use.pdf)
 * [SPIN: An extensible microkernel for application-specific operating system services](https://apps.dtic.mil/dtic/tr/fulltext/u2/a293537.pdf)
-* [Extensibility safety and performance in the SPIN operating system](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.117.6702&rep=rep1&type=pdf)
+* [Extensibility safety and performance in the SPIN operating system](https://www.cs.columbia.edu/~nieh/teaching/e6118_s00/papers/p267-bershad.pdf)
 * [Policy/mechanism separation in Hydra](https://pages.cs.wisc.edu/~swift/classes/cs736-fa06/papers/hydra-policy-mechanism.pdf)
 * [Improving IPC by kernel design](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.55.9939&rep=rep1&type=pdf)
 
@@ -51,10 +51,10 @@
 
 ### Performance, comparisons and analysis
 
-* [The impact of operating system structure on memory system performance](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.52.4651&rep=rep1&type=pdf)
+* [The impact of operating system structure on memory system performance](https://pages.cs.wisc.edu/~remzi/Classes/736/Spring2000/Papers/chen-bershad.pdf)
 * [Hypervisors vs. Lightweight Virtualization: A Performance Comparison](https://www.researchgate.net/profile/Roberto_Morabito/publication/273756984_Hypervisors_vs_Lightweight_Virtualization_A_Performance_Comparison/links/550a83660cf26198a63afb10.pdf)
 * [A performance evaluation of rump kernels as a multi-server os building block on sel4](http://trustworthy.systems/publications/csiro_full_text/Elphinstone_ZMH_17.pdf)
-* [An updated performance comparison of virtual machines and linux containers](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.471.9242&rep=rep1&type=pdf)
+* [An updated performance comparison of virtual machines and linux containers](https://pages.cs.wisc.edu/~bart/736/papers/vm-vs-containers-ibm.pdf)
 * [My VM is Lighter (and Safer) than your Container](https://dl.acm.org/citation.cfm?id=3132763)
 * [Security of OS-level virtualization technologies: Technical report](https://arxiv.org/pdf/1407.4245v1.pdf)
 * [Time Provisioning Evaluation of KVM, Docker and Unikernels in a Cloud Platform](http://repositorio.pucrs.br/dspace/bitstream/10923/14178/2/Time_provisioning_evaluation_of_KVM_Docker_and_Unikernels_in_a_Cloud_Platform.pdf)
