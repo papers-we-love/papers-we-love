@@ -63,3 +63,12 @@ python3 scripts/check_pdf_links.py --input /tmp/pwl-links.txt \
   --expected-file scripts/pdf_link_targets.txt --include-expected \
   --report /tmp/pwl-pdf-report.md
 ```
+
+### GitHub Actions preview
+
+The `lychee` workflow can be dispatched manually on a selected branch.
+Choose `smoke` to check representative topics or `full` to check the entire
+collection, including explicitly declared PDF targets. Both previews use
+read-only permissions and report results in the workflow summary; they
+never create issues. The `audit` scope retains the regular issue-reporting
+audit on the default branch and runs a read-only smoke test on other branches.
