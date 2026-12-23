@@ -28,8 +28,11 @@ For pull requests and pushes, it reuses the new/modified link targets selected
 by the changed-link checker. The scheduled and manually dispatched audit
 checks the full Markdown corpus.
 
-URLs whose decoded path ends in `.pdf` (case-insensitive) are expected to
-return PDF bytes. For an extensionless direct PDF URL, add the exact URL to
+URLs whose decoded path ends in `.pdf` (case-insensitive), arXiv's
+`/pdf/<paper-id>` routes, and CiteSeerX's `/viewdoc/download?…&type=pdf`
+routes are expected to return PDF bytes. GitHub's `/blob/` viewer URLs are
+checked only for reachability, unless they request raw content with
+`?raw=true`. For other known direct PDF URLs, add the exact URL to
 `scripts/pdf_link_targets.txt`, one per line. Do not list abstract or other
 landing pages there. Editing this list triggers checks of all listed URLs;
 the full audit includes them too. URL fragments are ignored and queries are
@@ -39,8 +42,11 @@ The checker requests bytes 0–4 and reads only the first five response bytes,
 even if a server ignores the Range header. It verifies the `%PDF-` signature
 rather than relying on Content-Type or HTTP success alone. It follows at most
 five redirects, uses a 10-second socket timeout and retries unavailable
-targets once. A format mismatch and an unavailable target both fail the
-check, but are reported separately. This is a signature check, not a
+targets once, including transfers that end before the promised signature
+bytes arrive. A format mismatch and an unavailable target both fail the
+check, but are reported separately. The audit issue preserves both the
+Lychee and PDF failure summaries when truncating large reports.
+This is a signature check, not a
 complete PDF validation or verification of the paper's identity.
 
 To test locally (no external requests):
