@@ -7,6 +7,15 @@ on:
   schedule:
     - cron: '0 0 1 * *'
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Audit (main, issues enabled), PDF smoke, or full PDF preview (read-only)'
+        type: choice
+        default: audit
+        options:
+          - audit
+          - smoke
+          - full
 
 permissions:
   contents: read
@@ -32,10 +41,11 @@ jobs:
           jobSummary: false
           checkbox: false
 
-      - name: Test changed-link selection
+      - name: Test changed-link selection and PDF signature validation
         run: |
           lychee --version
           python3 scripts/test_changed_markdown_links.py
+          python3 scripts/test_check_pdf_links.py
 
       - name: Select new and modified Markdown link targets
         id: targets
@@ -62,6 +72,13 @@ jobs:
             echo "No new or modified link targets; skipping link check."
             echo "has_links=false" >> "$GITHUB_OUTPUT"
           fi
+          # Check explicit PDF declarations even if no Markdown link changed.
+          if git rev-parse --verify --end-of-options "${BASE_SHA}^{commit}" >/dev/null 2>&1 &&
+             git diff --quiet "$BASE_SHA" HEAD -- scripts/pdf_link_targets.txt; then
+            echo "check_explicit=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "check_explicit=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check new and modified Markdown links
         if: steps.targets.outputs.has_links == 'true'
@@ -80,8 +97,88 @@ jobs:
           fi
           exit "$status"
 
+      - name: Check new and modified PDF signatures
+        if: ${{ !cancelled() && (steps.targets.outputs.has_links == 'true' || steps.targets.outputs.check_explicit == 'true') }}
+        timeout-minutes: 15
+        env:
+          CHECK_EXPLICIT: ${{ steps.targets.outputs.check_explicit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$CHECK_EXPLICIT" == true ]]; then
+            args+=(--include-expected)
+          fi
+          report="$RUNNER_TEMP/pdf-link-report.md"
+          status=0
+          python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/changed-links.md" \
+            --expected-file scripts/pdf_link_targets.txt --report "$report" "${args[@]}" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+  # Manual previews run on the selected branch, with no issue-writing
+  # token. Preserve the existing default-branch audit for scheduled and
+  # explicitly requested audit runs.
+  pdf-preview:
+    if: github.event_name == 'workflow_dispatch' && (github.ref_name != github.event.repository.default_branch || inputs.scope == 'smoke' || inputs.scope == 'full')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Lychee
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
+        with:
+          lycheeVersion: v0.23.0
+          args: --version
+          failIfEmpty: false
+          jobSummary: false
+          checkbox: false
+
+      - name: Preview PDF signatures
+        timeout-minutes: 45
+        env:
+          SCOPE: ${{ inputs.scope }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$SCOPE" == full ]]; then
+            echo "Running full PDF preview."
+            sources=('**/*.md')
+            args+=(--include-expected)
+          else
+            # An audit request on a non-default branch defaults to a
+            # read-only smoke test, never to the issue-writing audit.
+            echo "Running PDF smoke test."
+            sources=(
+              faults_and_verification/README.md
+              languages-theory/README.md
+              bioinformatics/README.md
+              data_structures/README.md
+            )
+          fi
+          lychee --dump --no-progress -- "${sources[@]}" > "$RUNNER_TEMP/preview-links.txt"
+          if [[ ! -s "$RUNNER_TEMP/preview-links.txt" ]]; then
+            echo "PDF preview did not extract any links." >&2
+            exit 1
+          fi
+          report="$RUNNER_TEMP/pdf-preview-report.md"
+          status=0
+          python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/preview-links.txt" \
+            --expected-file scripts/pdf_link_targets.txt --report "$report" "${args[@]}" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
   audit:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch && (inputs.scope == 'audit' || inputs.scope == ''))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,29 +192,45 @@ jobs:
         id: lychee
         uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
         with:
+          lycheeVersion: v0.23.0
           args: --verbose --max-retries 4 --no-progress '**/*.md'
+
+      - name: Check all PDF signatures
+        id: pdf
+        if: ${{ !cancelled() && (steps.lychee.outcome == 'success' || steps.lychee.outputs.exit_code != '') }}
+        timeout-minutes: 45
+        shell: bash
+        run: |
+          set -euo pipefail
+          lychee --dump --no-progress -- '**/*.md' > "$RUNNER_TEMP/all-links.txt"
+          report="$RUNNER_TEMP/pdf-link-report.md"
+          status=0
+          python3 scripts/check_pdf_links.py --input "$RUNNER_TEMP/all-links.txt" \
+            --expected-file scripts/pdf_link_targets.txt --include-expected --report "$report" || status=$?
+          if [[ -f "$report" ]]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
 
       - name: Prepare link failure report
         id: report
-        if: ${{ failure() && steps.lychee.outputs.exit_code != '' && steps.lychee.outputs.exit_code != '0' && hashFiles('lychee/out.md') != '' }}
+        if: ${{ !cancelled() && ((steps.lychee.outcome == 'failure' && steps.lychee.outputs.exit_code != '' && steps.lychee.outputs.exit_code != '0' && hashFiles('lychee/out.md') != '') || steps.pdf.outcome == 'failure') }}
+        env:
+          LINKS_FAILED: ${{ steps.lychee.outcome == 'failure' }}
+          PDF_FAILED: ${{ steps.pdf.outcome == 'failure' }}
         shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-
-          # Keep the failure summary and errors; the complete output, including
-          # successful redirects, remains available in the workflow summary.
-          report = Path("lychee/out.md").read_text(encoding="utf-8")
-          report = report.split("\n## Redirects per input", 1)[0].rstrip()
-          if len(report.encode("utf-8")) > 60000:
-              report = report.encode("utf-8")[:60000].decode("utf-8", errors="ignore")
-              report = report.rsplit("\n", 1)[0] + "\n\nReport truncated; see the full workflow output."
-          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-          Path("lychee/issue.md").write_text(
-              f"{report}\n\n[Full workflow output]({run_url})\n", encoding="utf-8"
-          )
-          PY
+          set -euo pipefail
+          args=()
+          if [[ "$LINKS_FAILED" == true ]]; then
+            args+=(--lychee-report lychee/out.md)
+          fi
+          if [[ "$PDF_FAILED" == true ]]; then
+            args+=(--pdf-report "$RUNNER_TEMP/pdf-link-report.md")
+          fi
+          python3 scripts/prepare_link_report.py "${args[@]}" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --output lychee/issue.md
 
       - name: Create Issue From File
         if: ${{ failure() && steps.report.outcome == 'success' }}
