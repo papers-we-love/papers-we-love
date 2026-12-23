@@ -41,36 +41,55 @@ preserved.
 The checker requests bytes 0–4 and reads only the first five response bytes,
 even if a server ignores the Range header. It verifies the `%PDF-` signature
 rather than relying on Content-Type or HTTP success alone. It follows at most
-five redirects and uses a 10-second socket timeout. A format mismatch and
-an unavailable target both fail the check, but are reported separately. The
-audit issue preserves both the Lychee and PDF failure summaries when
-truncating large reports. This is a signature check, not a
-complete PDF validation or verification of the paper's identity.
+five redirects and uses a 10-second socket timeout. This is a signature
+check, not a complete PDF validation or verification of the paper's identity.
+
+### Verdicts
+
+Every target gets one of three verdicts:
+
+| Verdict | Meaning | Pull request / push | Audit |
+|---|---|---|---|
+| Verified | The response begins with `%PDF-`. | pass | pass |
+| Broken | The server answered, and the answer is not the PDF: a non-PDF response, or HTTP 404 or 410. | fail | fail |
+| Unverifiable | No definite answer: any other HTTP error (403, 405, 5xx, …), a timeout, or a network or TLS failure. | warn | fail |
+
+An unverifiable target is often a host that refuses automated clients or
+GitHub's runners while the link works in a browser, so it does not block a
+pull request. It is listed in the workflow summary; open the link by hand
+before merging. The scheduled audit passes `--fail-on-unverifiable`, so its
+issue lists these targets too. The manual previews only warn. The audit issue
+preserves both the Lychee and PDF failure summaries when truncating large
+reports.
 
 Each target gets at most three attempts. Transient failures are retried:
 timeouts and other network errors, HTTP 408, 425, 429, 500, 502, 503 and
 504, and transfers that end before the promised signature bytes arrive. A
 non-PDF response is retried too, in case it is a temporary maintenance page
-served with HTTP 200. Other failures, such as HTTP 403/404 or a redirect
-loop, are final after one attempt. The wait between attempts starts at one
+served with HTTP 200, and is only called broken if the last attempt is still
+not a PDF. Other failures, such as HTTP 403/404 or a redirect loop, are
+final after one attempt. The wait between attempts starts at one
 second and doubles; a longer `Retry-After` is honored up to 30 seconds. The
 result of the last attempt is the one reported.
 
 ### Reading a failure
 
-Every failure is one line in the workflow summary and the audit issue:
+Every broken or unverifiable target is one line in the workflow summary and
+the audit issue, under `### Broken` or `### Unverifiable`. The summary ends
+with a `Result:` line stating whether the check passed:
 
 ```
 - <https://example.org/paper.pdf>: response does not begin with %PDF- (final URL: `https://example.org/landing` after 1 redirect; HTTP status: 200; Content-Type: `text/html`; signature: absent; attempts: 3, all identical)
 ```
 
-- A mismatch with `all identical` attempts is reproducible: the URL now
-  serves something else, typically a landing page, and needs replacing.
-- `attempts: 1` on an unavailable target means a permanent answer such as
-  HTTP 404; the URL is most likely obsolete.
-- Several attempts ending in a timeout, HTTP 5xx or 429, or attempts that
-  disagree (each is then listed), point to a transient problem or bot
-  protection. Re-run before replacing the link.
+- Broken, with `all identical` attempts: the URL now serves something else,
+  typically a landing page, and needs replacing.
+- Broken, with HTTP 404 or 410: the URL is obsolete and needs replacing.
+- Unverifiable, with `attempts: 1`: a permanent refusal such as HTTP 403,
+  usually bot protection. Check the link in a browser.
+- Unverifiable, with several attempts ending in a timeout, HTTP 5xx or 429,
+  or attempts that disagree (each is then listed): a transient problem.
+  Re-run before replacing the link.
 
 The final URL and Content-Type come from the remote server. They are shown
 as code, with credentials removed, the values of token-like query

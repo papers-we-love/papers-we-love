@@ -26,6 +26,9 @@ BACKOFF = 1  # seconds before the second attempt; doubles per attempt
 MAX_RETRY_AFTER = 30
 # HTTP statuses that describe a temporary condition rather than a dead URL.
 TRANSIENT_HTTP = {408, 425, 429, 500, 502, 503, 504}
+# HTTP statuses by which a server states that the document is not there.
+# Every other error (403, 405, 5xx, ...) may be a bot block or an outage.
+BROKEN_HTTP = {404, 410}
 MAX_URL_DISPLAY = 300
 MAX_HEADER_DISPLAY = 80
 # Query parameters whose values are replaced before a redirect target is
@@ -268,6 +271,26 @@ def check(url, probe=probe, sleep=time.sleep):
     return replace(result, history=tuple(history))
 
 
+def verdict(result):
+    """Classify a result as "verified", "broken" or "unverifiable".
+
+    Broken means the server gave a definite answer that is not the PDF: a
+    non-PDF body, or a BROKEN_HTTP status. Unverifiable covers every result
+    that may differ from another network or on another day.
+    """
+    if result.status == "valid":
+        return "verified"
+    if result.status == "mismatch" or result.http_status in BROKEN_HTTP:
+        return "broken"
+    return "unverifiable"
+
+
+def exit_code(results, fail_on_unverifiable=False):
+    """1 if any target is broken or, when asked, unverifiable; otherwise 0."""
+    failing = {"broken", "unverifiable"} if fail_on_unverifiable else {"broken"}
+    return 1 if any(verdict(r) in failing for r in results) else 0
+
+
 def display_url(url, limit=MAX_URL_DISPLAY):
     """Render a remotely supplied URL for a Markdown code span.
 
@@ -319,29 +342,44 @@ def diagnostics(result):
             f"signature: {result.signature}; attempts: {attempts}")
 
 
-def report(results):
-    counts = {status: sum(r.status == status for r in results)
-              for status in ("valid", "mismatch", "unavailable")}
+def count(number, noun):
+    return f"{number} {noun}{'' if number == 1 else 's'}"
+
+
+def report(results, fail_on_unverifiable=False):
+    """Render the Markdown summary; `fail_on_unverifiable` as for exit_code()."""
+    groups = {name: [r for r in results if verdict(r) == name]
+              for name in ("verified", "broken", "unverifiable")}
+    broken, unverifiable = len(groups["broken"]), len(groups["unverifiable"])
     lines = [
         "## PDF signature check",
         "",
         f"Checked {len(results)} expected PDF targets: "
-        f"{counts['valid']} verified, {counts['mismatch']} format mismatches, "
-        f"{counts['unavailable']} unavailable.",
+        f"{len(groups['verified'])} verified, {broken} broken, "
+        f"{unverifiable} unverifiable.",
         "",
     ]
-    for status, title in (("mismatch", "Format mismatches"),
-                          ("unavailable", "Could not verify")):
-        failures = [r for r in results if r.status == status]
-        if failures:
-            lines.extend([f"### {title}", ""])
-            for r in failures:
+    for name, title, note in (
+            ("broken", "Broken",
+             "The server answered, and the answer is not the PDF. Replace these links."),
+            ("unverifiable", "Unverifiable",
+             "No definite answer: blocked, timed out or failing. The link may still "
+             "work in a browser.")):
+        if groups[name]:
+            lines.extend([f"### {title}", "", note, ""])
+            for r in groups[name]:
                 # One line per failure, so truncating a report never separates
                 # a URL from its diagnostics. Remotely supplied fields pass
                 # through display_url()/display_header(); body text is never
                 # included.
                 lines.append(f"- <{r.url}>: {r.detail} ({diagnostics(r)})")
             lines.append("")
+    failed = exit_code(results, fail_on_unverifiable)
+    causes = [count(broken, "broken target")] if broken else []
+    if unverifiable and (fail_on_unverifiable or not failed):
+        causes.append(count(unverifiable, "unverifiable target"))
+    outcome = "failed" if failed else "passed"
+    lines.extend([f"Result: {outcome}{', with ' + ' and '.join(causes) if causes else ''}.", ""])
     return "\n".join(lines)
 
 
@@ -352,6 +390,8 @@ def main():
     parser.add_argument("--include-expected", action="store_true",
                         help="also check declared targets when their list changes")
     parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--fail-on-unverifiable", action="store_true",
+                        help="also fail when a target gives no definite answer")
     args = parser.parse_args()
     explicit = list(read_targets(args.expected_file))
     if any(not is_http_url(url) for url in explicit):
@@ -359,11 +399,10 @@ def main():
     targets = pdf_targets(read_targets(args.input), explicit, args.include_expected)
     with ThreadPoolExecutor(max_workers=WORKERS) as workers:
         results = list(workers.map(check, targets))
-    rendered = report(results)
+    rendered = report(results, args.fail_on_unverifiable)
     args.report.write_text(rendered, encoding="utf-8")
     print(rendered)
-    # Unlike Lychee, success requires a verified prefix, not just a response.
-    return 1 if any(r.status != "valid" for r in results) else 0
+    return exit_code(results, args.fail_on_unverifiable)
 
 
 if __name__ == "__main__":

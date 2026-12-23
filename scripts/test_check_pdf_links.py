@@ -14,8 +14,8 @@ from unittest.mock import Mock, patch
 
 from check_pdf_links import (BACKOFF, MAX_ATTEMPTS, MAX_REDIRECTS, MAX_RETRY_AFTER,
                              MAX_URL_DISPLAY, Result, check, display_header, display_url,
-                             parse_retry_after, pdf_targets, probe, read_targets, report,
-                             retry_delay)
+                             exit_code, parse_retry_after, pdf_targets, probe, read_targets,
+                             report, retry_delay, verdict)
 from prepare_link_report import REPORT_LIMIT, combine_reports, read_report
 
 
@@ -122,8 +122,9 @@ class HTTPFixture(BaseHTTPRequestHandler):
             self.send_header("Location", "/loop.pdf")
             self.end_headers()
             return
-        if self.path == "/missing.pdf":
-            self.send_error(404)
+        if self.path in ("/missing.pdf", "/gone.pdf", "/forbidden.pdf"):
+            self.send_error({"/missing.pdf": 404, "/gone.pdf": 410,
+                             "/forbidden.pdf": 403}[self.path])
             return
         if self.path == "/range-rejected.pdf" and request_range:
             self.send_response(416)
@@ -256,12 +257,12 @@ class ProbeTests(FixtureCase):
             targets.write_text(f"- <{self.base}/valid.pdf>\n", encoding="utf-8")
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("2 verified, 0 format mismatches", report_path.read_text())
+            self.assertIn("2 verified, 0 broken, 0 unverifiable", report_path.read_text())
             targets.write_text(f"- <{self.base}/redirect-to-html.pdf>\n", encoding="utf-8")
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1, result.stderr)
             rendered = report_path.read_text()
-            self.assertIn("1 verified, 1 format mismatches", rendered)
+            self.assertIn("1 verified, 1 broken, 0 unverifiable", rendered)
             # The step summary (report file) and the job log (stdout) both
             # carry the diagnostics.
             for output in (rendered, result.stdout):
@@ -400,8 +401,8 @@ class RetryTests(FixtureCase):
         self.assertEqual(HTTPFixture.hits["/down.pdf"], MAX_ATTEMPTS)
         self.assertEqual(sleeps, [7] * (MAX_ATTEMPTS - 1))  # No sleep after the last attempt.
         rendered = report([result])
-        self.assertIn("### Could not verify", rendered)
-        self.assertNotIn("### Format mismatches", rendered)
+        self.assertIn("### Unverifiable", rendered)
+        self.assertNotIn("### Broken", rendered)
         self.assertIn(f"attempts: {MAX_ATTEMPTS}, all identical)", rendered)
 
     def test_outage_then_mismatch_shows_each_attempt(self):
@@ -448,10 +449,127 @@ class ReportTests(unittest.TestCase):
             Result("https://example.test/html.pdf", "mismatch", "response does not begin with %PDF-"),
             Result("https://example.test/down.pdf", "unavailable", "HTTP 503"),
         ])
-        self.assertIn("1 verified, 1 format mismatches, 1 unavailable", rendered)
-        self.assertIn("### Format mismatches", rendered)
-        self.assertIn("### Could not verify", rendered)
+        self.assertIn("1 verified, 1 broken, 1 unverifiable", rendered)
         self.assertNotIn("valid.pdf", rendered)
+        broken, unverifiable = rendered.split("### Unverifiable")
+        self.assertIn("### Broken", broken)
+        self.assertIn("html.pdf", broken)
+        self.assertNotIn("down.pdf", broken)
+        self.assertIn("down.pdf", unverifiable)
+
+    def test_not_found_is_listed_as_broken(self):
+        rendered = report([
+            Result("https://example.test/missing.pdf", "unavailable", "HTTP 404", http_status=404),
+            Result("https://example.test/blocked.pdf", "unavailable", "HTTP 403", http_status=403),
+        ])
+        self.assertIn("0 verified, 1 broken, 1 unverifiable", rendered)
+        broken, unverifiable = rendered.split("### Unverifiable")
+        self.assertIn("- <https://example.test/missing.pdf>: HTTP 404 (", broken)
+        self.assertIn("- <https://example.test/blocked.pdf>: HTTP 403 (", unverifiable)
+
+    def test_sections_appear_only_when_populated(self):
+        rendered = report([Result("https://example.test/valid.pdf", "valid", "PDF signature")])
+        self.assertNotIn("###", rendered)
+
+
+def unavailable(detail, http_status=None, **fields):
+    return Result("https://example.test/paper.pdf", "unavailable", detail,
+                  http_status=http_status, **fields)
+
+
+VALID = Result("https://example.test/paper.pdf", "valid", "PDF signature")
+MISMATCH = Result("https://example.test/paper.pdf", "mismatch",
+                  "response does not begin with %PDF-", http_status=200)
+BLOCKED = unavailable("HTTP 403", 403)
+NOT_FOUND = unavailable("HTTP 404", 404)
+
+
+class VerdictTests(FixtureCase):
+    def test_signature_is_verified_and_non_pdf_is_broken(self):
+        self.assertEqual(verdict(VALID), "verified")
+        self.assertEqual(verdict(MISMATCH), "broken")
+
+    def test_only_not_found_and_gone_are_definitive_http_errors(self):
+        for code in (404, 410):
+            with self.subTest(code=code):
+                self.assertEqual(verdict(unavailable(f"HTTP {code}", code)), "broken")
+        for code in (400, 401, 403, 405, 408, 429, 451, 500, 502, 503, 504, 520):
+            with self.subTest(code=code):
+                self.assertEqual(verdict(unavailable(f"HTTP {code}", code)), "unverifiable")
+
+    def test_no_definite_answer_is_unverifiable(self):
+        for result in (unavailable("URLError", transient=True),
+                       unavailable("TimeoutError", transient=True),
+                       unavailable("unexpected HTTP 202", 202),
+                       unavailable("too many redirects", 302),
+                       unavailable("server returned encoded content", 200),
+                       unavailable("response ended before signature could be verified", 206,
+                                   transient=True),
+                       unavailable("non-HTTP(S) or credentialed URL")):
+            with self.subTest(detail=result.detail):
+                self.assertEqual(verdict(result), "unverifiable")
+
+    def test_verdicts_of_real_responses(self):
+        for path, expected in (("/valid.pdf", "verified"), ("/html.pdf", "broken"),
+                               ("/redirect-to-html.pdf", "broken"),
+                               ("/missing.pdf", "broken"), ("/gone.pdf", "broken"),
+                               ("/forbidden.pdf", "unverifiable"),
+                               ("/loop.pdf", "unverifiable"),
+                               ("/encoded.pdf", "unverifiable")):
+            with self.subTest(path=path):
+                self.assertEqual(verdict(probe(self.base + path)), expected)
+        self.assertEqual(verdict(probe("http://127.0.0.1:1/closed.pdf", timeout=2)),
+                         "unverifiable")
+
+    def test_exit_code_fails_on_broken(self):
+        self.assertEqual(exit_code([]), 0)
+        self.assertEqual(exit_code([VALID]), 0)
+        self.assertEqual(exit_code([VALID, MISMATCH]), 1)
+        self.assertEqual(exit_code([VALID, NOT_FOUND]), 1)
+        self.assertEqual(exit_code([VALID, BLOCKED, MISMATCH], fail_on_unverifiable=True), 1)
+
+    def test_exit_code_fails_on_unverifiable_only_when_asked(self):
+        self.assertEqual(exit_code([VALID, BLOCKED]), 0)
+        self.assertEqual(exit_code([VALID, BLOCKED], fail_on_unverifiable=True), 1)
+        self.assertEqual(exit_code([VALID], fail_on_unverifiable=True), 0)
+
+    def run_cli(self, *paths, flags=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "expected.txt").touch()
+            (root / "targets.md").write_text(
+                "".join(f"- <{self.base}{path}>\n" for path in paths), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("check_pdf_links.py")),
+                 "--input", str(root / "targets.md"), "--expected-file",
+                 str(root / "expected.txt"), "--report", str(root / "report.md"), *flags],
+                capture_output=True, text=True)
+            return result, (root / "report.md").read_text(encoding="utf-8")
+
+    def test_cli_passes_with_a_warning_when_a_target_is_unverifiable(self):
+        result, rendered = self.run_cli("/valid.pdf", "/forbidden.pdf")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 verified, 0 broken, 1 unverifiable", rendered)
+        self.assertIn(f"- <{self.base}/forbidden.pdf>: HTTP 403 (", rendered)
+        self.assertIn("Result: passed, with 1 unverifiable target", rendered)
+
+    def test_cli_fails_on_unverifiable_when_asked(self):
+        result, rendered = self.run_cli("/valid.pdf", "/forbidden.pdf",
+                                        flags=("--fail-on-unverifiable",))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Result: failed, with 1 unverifiable target", rendered)
+
+    def test_cli_fails_on_not_found_and_gone(self):
+        result, rendered = self.run_cli("/valid.pdf", "/missing.pdf", "/gone.pdf",
+                                        "/forbidden.pdf")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("1 verified, 2 broken, 1 unverifiable", rendered)
+        self.assertIn("Result: failed, with 2 broken targets", rendered)
+
+    def test_cli_reports_a_clean_pass(self):
+        result, rendered = self.run_cli("/valid.pdf")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Result: passed.", rendered)
 
 
 class AuditReportTests(unittest.TestCase):
