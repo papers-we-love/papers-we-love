@@ -1,6 +1,8 @@
 """Offline tests; the HTTP fixture serves synthetic bytes, not real PDFs."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from io import BytesIO
 from pathlib import Path
 import subprocess
@@ -10,7 +12,10 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from check_pdf_links import MAX_REDIRECTS, Result, check, pdf_targets, probe, read_targets, report
+from check_pdf_links import (BACKOFF, MAX_ATTEMPTS, MAX_REDIRECTS, MAX_RETRY_AFTER,
+                             MAX_URL_DISPLAY, Result, check, display_header, display_url,
+                             parse_retry_after, pdf_targets, probe, read_targets, report,
+                             retry_delay)
 from prepare_link_report import REPORT_LIMIT, combine_reports, read_report
 
 
@@ -69,6 +74,7 @@ class SelectionTests(unittest.TestCase):
 
 class HTTPFixture(BaseHTTPRequestHandler):
     requests = []
+    hits = {}
 
     def log_message(self, *args):
         pass
@@ -76,6 +82,25 @@ class HTTPFixture(BaseHTTPRequestHandler):
     def do_GET(self):
         request_range = self.headers.get("Range")
         self.requests.append((self.path, request_range, self.headers.get("Accept-Encoding")))
+        self.hits[self.path] = self.hits.get(self.path, 0) + 1
+        first = self.hits[self.path] == 1
+        if self.path == "/down.pdf" or (first and self.path in ("/flaky.pdf",
+                                                                "/recovering-to-html.pdf")):
+            # Transient outage: /flaky.pdf recovers to a PDF, /down.pdf never does.
+            self.send_response(503)
+            self.send_header("Retry-After", "7")
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if self.path in ("/redirect-signed.pdf", "/redirect-credentialed.pdf"):
+            self.send_response(302)
+            self.send_header("Location", {
+                "/redirect-signed.pdf": "/landing?page=2&token=hunter2&X-Amz-Signature=abc123",
+                "/redirect-credentialed.pdf": "http://user:hunter2@127.0.0.1:1/x.pdf",
+            }[self.path])
+            self.end_headers()
+            return
         if self.path == "/redirect.pdf":
             # A redirect may lead to an extensionless PDF endpoint.
             self.send_response(302)
@@ -132,20 +157,32 @@ class HTTPFixture(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"%PD")
             return
+        html = b"<html>Not a PDF</html>"
         if self.path == "/html.pdf":
-            body, content_type = b"<html>Not a PDF</html>", "application/pdf"
+            body, content_type = html, "application/pdf"
         elif self.path == "/short.pdf":
             body, content_type = b"%PDF", "application/pdf"
+        elif (self.path.startswith("/landing") or self.path == "/recovering-to-html.pdf"
+              or (first and self.path == "/maintenance.pdf")):
+            # /maintenance.pdf serves an HTTP 200 maintenance page once.
+            body, content_type = html, "text/html; charset=utf-8"
+        elif self.path == "/no-type-html.pdf":
+            body, content_type = html, None
+        elif self.path == "/hostile-type.pdf":
+            body, content_type = html, "text/html`|<b>@octocat"
+        elif self.path == "/no-type.pdf":
+            body, content_type = b"%PDF-1.7\nsynthetic contents\n", None
         else:
             body, content_type = b"%PDF-1.7\nsynthetic contents\n", "application/octet-stream"
-        # /ignore.pdf and /range-rejected.pdf deliberately ignore Range.
-        if request_range and self.path not in ("/ignore.pdf", "/html.pdf", "/short.pdf"):
+        # Non-PDF bodies, /ignore.pdf and /range-rejected.pdf deliberately ignore Range.
+        if request_range and body.startswith(b"%PDF-") and self.path != "/ignore.pdf":
             self.send_response(206)
             self.send_header("Content-Range", f"bytes 0-4/{len(body)}")
             body = body[:5]
         else:
             self.send_response(200)
-        self.send_header("Content-Type", content_type)
+        if content_type is not None:
+            self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         try:
@@ -154,7 +191,7 @@ class HTTPFixture(BaseHTTPRequestHandler):
             pass  # The client never needs the rest of a response.
 
 
-class ProbeTests(unittest.TestCase):
+class FixtureCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), HTTPFixture)
@@ -170,7 +207,10 @@ class ProbeTests(unittest.TestCase):
 
     def setUp(self):
         HTTPFixture.requests.clear()
+        HTTPFixture.hits.clear()
 
+
+class ProbeTests(FixtureCase):
     def test_pdf_with_misleading_content_type_and_range(self):
         result = probe(self.base + "/valid.pdf")
         self.assertEqual(result.status, "valid")
@@ -220,7 +260,14 @@ class ProbeTests(unittest.TestCase):
             targets.write_text(f"- <{self.base}/redirect-to-html.pdf>\n", encoding="utf-8")
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertIn("1 verified, 1 format mismatches", report_path.read_text())
+            rendered = report_path.read_text()
+            self.assertIn("1 verified, 1 format mismatches", rendered)
+            # The step summary (report file) and the job log (stdout) both
+            # carry the diagnostics.
+            for output in (rendered, result.stdout):
+                self.assertIn(f"final URL: `{self.base}/html.pdf` after 1 redirect", output)
+                self.assertIn("HTTP status: 200", output)
+                self.assertIn(f"attempts: {MAX_ATTEMPTS}, all identical", output)
 
     def test_redirect_limit(self):
         self.assertEqual(probe(self.base + "/loop.pdf").status, "unavailable")
@@ -250,20 +297,151 @@ class ProbeTests(unittest.TestCase):
         self.assertTrue(response.closed)
 
 
-class ReportTests(unittest.TestCase):
-    def test_retry_unavailable_but_not_mismatch(self):
-        url = "https://example.test/a.pdf"
-        unavailable = Result(url, "unavailable", "HTTP 503")
-        valid = Result(url, "valid", "PDF signature")
-        mismatch = Result(url, "mismatch", "response does not begin with %PDF-")
-        with patch("check_pdf_links.probe", side_effect=[unavailable, valid]) as call, \
-                patch("check_pdf_links.time.sleep"):
-            self.assertEqual(check(url), valid)
-            self.assertEqual(call.call_count, 2)
-        with patch("check_pdf_links.probe", return_value=mismatch) as call:
-            self.assertEqual(check(url), mismatch)
-            self.assertEqual(call.call_count, 1)
+class DiagnosticsTests(FixtureCase):
+    def line(self, result):
+        """The single report line describing a failed result."""
+        lines = [l for l in report([result]).splitlines() if l.startswith("- <")]
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith(f"- <{result.url}>: {result.detail} ("))
+        self.assertTrue(lines[0].endswith(")"))
+        return lines[0]
 
+    def test_redirect_to_html_reports_final_url_status_type_and_signature(self):
+        result = probe(self.base + "/redirect-to-html.pdf")
+        self.assertEqual((result.status, result.final_url, result.redirects),
+                         ("mismatch", self.base + "/html.pdf", 1))
+        self.assertEqual((result.http_status, result.content_type, result.signature),
+                         (200, "application/pdf", "absent"))
+        line = self.line(result)
+        self.assertIn(f"final URL: `{self.base}/html.pdf` after 1 redirect", line)
+        self.assertIn("HTTP status: 200", line)
+        # A misleading Content-Type is reported, never trusted.
+        self.assertIn("Content-Type: `application/pdf`", line)
+        self.assertIn("signature: absent", line)
+
+    def test_missing_content_type(self):
+        result = probe(self.base + "/no-type-html.pdf")
+        self.assertEqual((result.status, result.content_type), ("mismatch", None))
+        line = self.line(result)
+        self.assertIn("final URL: unchanged", line)
+        self.assertIn("Content-Type: none", line)
+        self.assertEqual(probe(self.base + "/no-type.pdf").status, "valid")
+
+    def test_http_errors_report_status_and_transience(self):
+        missing = probe(self.base + "/missing.pdf")
+        self.assertEqual((missing.http_status, missing.signature, missing.transient),
+                         (404, "not checked", False))
+        self.assertIn("HTTP status: 404", self.line(missing))
+        down = probe(self.base + "/down.pdf")
+        self.assertEqual((down.http_status, down.transient, down.retry_after),
+                         (503, True, 7))
+        self.assertIn("Content-Type: `text/html`", self.line(down))
+
+    def test_network_failure_reports_no_http_status(self):
+        result = probe("http://127.0.0.1:1/closed.pdf", timeout=2)
+        self.assertEqual((result.status, result.http_status, result.transient),
+                         ("unavailable", None, True))
+        self.assertIn("HTTP status: none", self.line(result))
+
+    def test_remote_fields_are_sanitized_and_redacted(self):
+        signed = self.line(probe(self.base + "/redirect-signed.pdf"))
+        self.assertIn("/landing?page=2&token=REDACTED&X-Amz-Signature=REDACTED`", signed)
+        credentialed = probe(self.base + "/redirect-credentialed.pdf")
+        self.assertEqual(credentialed.status, "unavailable")
+        self.assertIn("final URL: `http://127.0.0.1:1/x.pdf` after 1 redirect",
+                      self.line(credentialed))
+        hostile = self.line(probe(self.base + "/hostile-type.pdf"))
+        self.assertIn("Content-Type: `text/html???b??octocat`", hostile)
+        for line in (signed, self.line(credentialed)):
+            self.assertNotIn("hunter2", line)
+            self.assertNotIn("abc123", line)
+
+    def test_display_helpers_neutralize_markup_and_bound_length(self):
+        shown = display_url("https://e.test/a\x07::error::x`y <b>|@octocat#frag?k=1")
+        self.assertEqual(shown, "https://e.test/a%07::error::x%60y%20%3Cb%3E%7C@octocat")
+        long = display_url("https://e.test/" + "a" * 5000)
+        self.assertEqual(len(long), MAX_URL_DISPLAY)
+        self.assertTrue(long.endswith("…"))
+        self.assertEqual(display_url("https://e.test/x?api_key=s3cret&q=pdf&sig=&empty"),
+                         "https://e.test/x?api_key=REDACTED&q=pdf&sig=&empty")
+        self.assertEqual(display_header(None), "none")
+        self.assertEqual(display_header("  "), "none")
+        self.assertEqual(display_header("text/html\r\n::warning::x"), "`text/html????warning??x`")
+        self.assertEqual(len(display_header("a" * 5000)), 82)
+
+
+class RetryTests(FixtureCase):
+    def run_check(self, path):
+        sleeps = []
+        return check(self.base + path, sleep=sleeps.append), sleeps
+
+    def test_transient_failure_followed_by_valid_pdf(self):
+        result, sleeps = self.run_check("/flaky.pdf")
+        self.assertEqual(result.status, "valid")
+        self.assertEqual(result.history, ("HTTP 503", "PDF signature"))
+        self.assertEqual(sleeps, [7])  # Retry-After exceeds the first backoff.
+
+    def test_temporary_maintenance_page_followed_by_valid_pdf(self):
+        result, sleeps = self.run_check("/maintenance.pdf")
+        self.assertEqual(result.status, "valid")
+        self.assertEqual(HTTPFixture.hits["/maintenance.pdf"], 2)
+        self.assertEqual(sleeps, [BACKOFF])
+
+    def test_persistent_mismatch_is_reproduced_then_reported(self):
+        result, sleeps = self.run_check("/html.pdf")
+        self.assertEqual(result.status, "mismatch")
+        self.assertEqual(HTTPFixture.hits["/html.pdf"], MAX_ATTEMPTS)
+        self.assertEqual(sleeps, [BACKOFF * 2 ** n for n in range(MAX_ATTEMPTS - 1)])
+        self.assertIn(f"attempts: {MAX_ATTEMPTS}, all identical)", report([result]))
+
+    def test_retry_exhaustion_stays_unavailable(self):
+        result, sleeps = self.run_check("/down.pdf")
+        self.assertEqual((result.status, result.http_status), ("unavailable", 503))
+        self.assertEqual(HTTPFixture.hits["/down.pdf"], MAX_ATTEMPTS)
+        self.assertEqual(sleeps, [7] * (MAX_ATTEMPTS - 1))  # No sleep after the last attempt.
+        rendered = report([result])
+        self.assertIn("### Could not verify", rendered)
+        self.assertNotIn("### Format mismatches", rendered)
+        self.assertIn(f"attempts: {MAX_ATTEMPTS}, all identical)", rendered)
+
+    def test_outage_then_mismatch_shows_each_attempt(self):
+        result, _ = self.run_check("/recovering-to-html.pdf")
+        self.assertEqual(result.status, "mismatch")
+        mismatch = "response does not begin with %PDF-"
+        self.assertIn(f"attempts: {MAX_ATTEMPTS} (HTTP 503; {mismatch}; {mismatch}))",
+                      report([result]))
+
+    def test_permanent_errors_are_not_retried(self):
+        for path in ("/missing.pdf", "/bad-redirect.pdf", "/loop.pdf", "/encoded.pdf"):
+            with self.subTest(path=path):
+                result, sleeps = self.run_check(path)
+                self.assertEqual(result.status, "unavailable")
+                self.assertEqual(sleeps, [])
+                self.assertIn("attempts: 1)", report([result]))
+        self.assertEqual(HTTPFixture.hits["/missing.pdf"], 1)
+
+    def test_retry_delay_is_bounded(self):
+        self.assertEqual([retry_delay(n, None) for n in (1, 2, 3)],
+                         [BACKOFF, 2 * BACKOFF, 4 * BACKOFF])
+        self.assertEqual(retry_delay(1, 0), BACKOFF)
+        self.assertEqual(retry_delay(1, 10 ** 6), MAX_RETRY_AFTER)
+        self.assertEqual(retry_delay(1, float("inf")), MAX_RETRY_AFTER)
+        self.assertLessEqual(retry_delay(MAX_ATTEMPTS, None), MAX_RETRY_AFTER)
+
+    def test_parse_retry_after(self):
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        self.assertEqual(parse_retry_after("7", now), 7)
+        self.assertEqual(parse_retry_after(format_datetime(now + timedelta(seconds=30),
+                                                           usegmt=True), now), 30)
+        self.assertEqual(parse_retry_after(format_datetime(now - timedelta(days=1),
+                                                           usegmt=True), now), 0)
+        self.assertEqual(parse_retry_after("9" * 5000, now), float("inf"))
+        for value in (None, "", "-5", "1.5", "soon"):
+            with self.subTest(value=value):
+                self.assertIsNone(parse_retry_after(value, now))
+
+
+class ReportTests(unittest.TestCase):
     def test_distinct_failure_classes(self):
         rendered = report([
             Result("https://example.test/valid.pdf", "valid", "PDF signature"),
@@ -319,6 +497,27 @@ class AuditReportTests(unittest.TestCase):
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("- important PDF failure", issue.read_text(encoding="utf-8"))
+
+    def test_pdf_diagnostics_survive_in_audit_issue(self):
+        results = [Result(f"https://example.test/{n}.pdf", "mismatch",
+                          "response does not begin with %PDF-",
+                          final_url=f"https://example.test/landing/{n}", redirects=1,
+                          http_status=200, content_type="text/html", signature="absent",
+                          history=("response does not begin with %PDF-",) * 3)
+                   for n in range(2000)]
+        diagnostics = ("(final URL: `https://example.test/landing/0` after 1 redirect; "
+                       "HTTP status: 200; Content-Type: `text/html`; signature: absent; "
+                       "attempts: 3, all identical)")
+        rendered = combine_reports(self.lychee + "- link failed\n" * 8000,
+                                   report(results), self.run_url)
+        self.assertIn(f"- <https://example.test/0.pdf>: response does not begin with %PDF- "
+                      f"{diagnostics}", rendered)
+        # Truncation drops whole failures; it never separates a URL from its diagnostics.
+        self.assertEqual(rendered.count("Report truncated;"), 2)
+        failures = [l for l in rendered.splitlines() if l.startswith("- <")]
+        self.assertGreater(len(failures), 10)
+        for line in failures:
+            self.assertTrue(line.endswith("attempts: 3, all identical)"), line)
 
     def test_lychee_redirect_details_are_not_included(self):
         rendered = combine_reports(self.lychee + "\n## Redirects per input\nredirect details",
