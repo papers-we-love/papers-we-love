@@ -6,7 +6,7 @@
 
 * [Programming Languages: History and Future](http://www.csee.umbc.edu/courses/undergraduate/CMSC331/resources/papers/sammet1972.pdf)
 
-* [Soft Typing](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.24.9333&rep=rep1&type=pdf)
+* [Soft Typing](https://www.cs.rice.edu/CS/PLT/Publications/Java/sigplan39-4.pdf#page=3)
 
 * [:scroll:](https://github.com/papers-we-love/papers-we-love/blob/main/languages-theory/composable-and-compilable-macros-you-want-it-when.pdf) [Composable and Compilable Macros: You Want it When?](https://www.cs.utah.edu/plt/publications/macromod.pdf)
 

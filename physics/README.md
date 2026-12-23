@@ -12,4 +12,4 @@
 
     > Those familiar with the works of Lamport know him as a logician, his life's work has pushed forward the state of the art in areas of mutual exclusion and distributed systems probably more than any other, and so reading Buridan's Principle might strike us as a bit odd, or even obscure. We're in unfamiliar territory with Lamport. Nonetheless, in this paper, Lamport's casual observations lead him to bridge the gap between the humanities and the sciences, providing us readers with what appears to be a universal law of nature: Buridan's Principle. 
 
-    > [0] http://research.microsoft.com/en-us/um/people/lamport/pubs/glitch.pdf
+    > [0] https://lamport.azurewebsites.net/pubs/glitch.pdf

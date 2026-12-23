@@ -53,9 +53,9 @@
 
 * [:scroll:](the-chubby-lock-service-for-loosely-coupled-distributed-systems.pdf) [The Chubby Lock Service for Loosely-Coupled Distributed Systems](http://static.googleusercontent.com/media/research.google.com/en/us/archive/chubby-osdi06.pdf)
 
-* [:scroll:](join-calculus.pdf) [The Join Calculus: a Language for Distributed Mobile Programming](http://research.microsoft.com/en-us/um/people/fournet/papers/join-tutorial.pdf)
+* [:scroll:](join-calculus.pdf) [The Join Calculus: a Language for Distributed Mobile Programming](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/01/join-tutorial.pdf)
 
-* [The Part-Time Parliament](http://research.microsoft.com/en-us/um/people/lamport/pubs/lamport-paxos.pdf)
+* [The Part-Time Parliament](https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)
 
 * [There Is More Consensus in Egalitarian Parliaments](https://www.cs.cmu.edu/~dga/papers/epaxos-sosp2013.pdf)
 
@@ -69,7 +69,7 @@
 
 * [Viewstamped Replication: A New Primary Copy Method to Support Highly-Available Distributed Systems](http://www.pmg.csail.mit.edu/papers/vr.pdf)
 
-* [VL2: A Scalable and Flexible Data Center Network](http://research.microsoft.com/pubs/80693/vl2-sigcomm09-final.pdf)
+* [VL2: A Scalable and Flexible Data Center Network](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/vl2-sigcomm09-final.pdf)
 
 ## Other Hosted Papers
 
@@ -201,7 +201,7 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Lightweight Locking for Main Memory Database Systems](http://cs-www.cs.yale.edu/homes/dna/papers/vll-vldb13.pdf)
 
-* [Cassandra - A Decentralized Structured Storage System](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.161.6751&rep=rep1&type=pdf)
+* [Cassandra - A Decentralized Structured Storage System](https://www.cs.cornell.edu/courses/cs6460/2011sp/papers/cassandra-ladis09.pdf)
 
 * [CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data](http://www.ssrc.ucsc.edu/Papers/weil-sc06.pdf)
 
@@ -217,7 +217,7 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Introduction to a System for Distributed Databases SDD-1](http://people.eecs.berkeley.edu/~wong/wong_pubs/wong73.pdf)
 
-* [Making Reliable Distributed Systems in the Presence of Software Errors](http://www.erlang.org/download/armstrong_thesis_2003.pdf)
+* [Making Reliable Distributed Systems in the Presence of Software Errors](https://erlang.org/download/armstrong_thesis_2003.pdf)
 
 * [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](http://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf)
 
@@ -227,9 +227,9 @@ Full Cluster Geo-replication](tiered-replication-a-cost-effective-alternative-to
 
 * [Optimistic replication](http://pages.cs.wisc.edu/~remzi/Classes/739/Spring2004/Papers/optimistic-survey.pdf)
 
-* [The Dangers of Replication and a Solution](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.21.2707&rep=rep1&type=pdf)
+* [The Dangers of Replication and a Solution](https://www.cs.cornell.edu/courses/cs530/2005sp/papers/gray-dangers.pdf)
 
-* [Towards a Next Generation Data Center Architecture: Scalability and Commoditization](http://research.microsoft.com/pubs/79348/presto27-greenberg.pdf)
+* [Towards a Next Generation Data Center Architecture: Scalability and Commoditization](https://www.microsoft.com/en-us/research/wp-content/uploads/2008/08/presto27-greenberg.pdf)
 
 * :scroll: [Bigtable: A Distributed Storage System for Structured Data](../datastores/bigtable-a-distributed-storage-system-for-structured-data.pdf)
 
