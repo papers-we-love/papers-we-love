@@ -2,7 +2,7 @@
     > An overview for programmers and language implementors for understanding different garbage collection algorithms.
 * [A LISP Garbage-Collector for Virtual-Memory Computer Systems](https://doi.org/10.1145/363269.363280)
 
-* [Incremental Collection of Mature Objects](https://citeseerx.ist.psu.edu/document?doi=489d00d8f5f639e968c2f9390bb821362cb6c5ca&repid=rep1&type=pdf)
+* [Incremental Collection of Mature Objects](https://www.cs.ucsb.edu/~grze/papers/gc/hudson92incremental.pdf)
 * [:scroll:](incremental_mature_garbage_collection_using_the_train_algorithm.pdf) [Incremental Mature Garbage Collection Using the Train Algorithm](https://www.sics.se/~seif/DatalogiII/Book/train.ps)
 * [Incremental Garbage Collection: The Train Algorithm](http://www.ssw.uni-linz.ac.at/General/Staff/TW/Wuerthinger05Train.pdf)
 * [On-the-Fly Garbage Collection: An Exercise in Cooperation](https://lamport.azurewebsites.net/pubs/garbage.pdf)
