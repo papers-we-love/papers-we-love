@@ -10,9 +10,7 @@
 # that is not a PDF. See scripts/README.md.
 
 http://cseweb.ucsd.edu/~vahdat/papers/mop.pdf 2026-12-23 times out from GitHub runners; opened from another network
-http://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf 2026-12-23 times out from GitHub runners; opened from another network
 http://people.csail.mit.edu/jrb/Projects/dexprs.pdf 2026-12-23 times out from GitHub runners; opened from another network
-http://people.csail.mit.edu/matei/papers/2013/sosp_sparrow.pdf 2026-12-23 times out from GitHub runners; opened from another network
 http://studies.ac.upc.es/doctorat/ENGRAP/hotos-jeremiad.pdf 2026-12-23 times out from GitHub runners; opened from another network
 http://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S08/lectures/kajiya.pdf 2026-12-23 times out from GitHub runners; opened from another network
 http://www.dna.caltech.edu/courses/cs191/paperscs191/turing.pdf 2026-12-23 times out from GitHub runners; opened from another network
