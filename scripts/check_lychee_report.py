@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 
 from check_pdf_links import (BROKEN_HTTP, baseline_entry, baseline_review, count, display_text,
@@ -83,8 +83,10 @@ def failures(data):
             previous = found.get(url)
             locations = (previous.locations if previous else ()) + (
                 (str(source), line if isinstance(line, int) else 0),)
-            found[url] = Failure(url, previous.detail if previous else detail,
-                                 previous.code if previous else code, locations)
+            # A block or timeout at one location must not hide a definite failure.
+            if previous and (previous.code in BROKEN_HTTP or code not in BROKEN_HTTP):
+                detail, code = previous.detail, previous.code
+            found[url] = Failure(url, detail, code, locations)
         counted = data.get("errors" if name == "error_map" else "timeouts", 0)
         if counted and not listed:
             raise ValueError(f"report counts {name[:-4]}s but {name} is empty")
@@ -160,7 +162,8 @@ def display_link(url):
 def display_locations(locations):
     """Where the link is, or "" for a generated input whose path says nothing."""
     shown = [f"{display_text(f'{source}:{line}' if line else source)}"
-             for source, line in locations if not os.path.isabs(source)]
+             for source, line in locations
+             if not PurePosixPath(source).is_absolute() and not PureWindowsPath(source).is_absolute()]
     if not shown:
         return ""
     text = ", ".join(shown[:MAX_LOCATIONS])
