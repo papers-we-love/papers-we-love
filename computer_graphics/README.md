@@ -22,6 +22,7 @@ This is a really great paper that is both complex and straightforward. This pape
 * [3-Sweep: Extracting Editable Objects from a Single Photo](https://www.cs.tau.ac.il/~dcor/articles/2013/3-Sweep-Extracting-Editable-Objects.pdf) - [Video](https://www.youtube.com/watch?v=Oie1ZXWceqM)
 
 ### Photo editing
+* [Seam Carving for Content-Aware Image Resizing](https://www.merl.com/publications/TR2007-087) by Shai Avidan and Ariel Shamir (2007) - How can you make a photo narrower while keeping people in the frame? The authors use dynamic programming to find a low-energy path of pixels from top to bottom. Removing one such path per step lets the image shrink more in some regions than in others.
 * [Deep Photo Style Transfer](https://arxiv.org/pdf/1703.07511.pdf) (2017) - [Code](https://github.com/luanfujun/deep-photo-styletransfer) - A deep-learning approach to photographic style transfer (that is, taking the style of one photo and automatically applying it to another). The images in this paper are gorgeous.
 
 ### Lighting
