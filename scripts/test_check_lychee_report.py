@@ -139,6 +139,20 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(found[0].locations,
                          (("a/README.md", 5), ("b/README.md", 2), ("b/README.md", 9)))
 
+    def test_definite_failure_survives_a_block_at_another_location(self):
+        for code in (404, 410):
+            for first, second in ((403, code), (code, 403)):
+                with self.subTest(first=first, second=second):
+                    data = lychee(errors=[http_error(MISSING, first, line=2)],
+                                  source="a/README.md")
+                    data["error_map"]["b/README.md"] = [http_error(MISSING, second, line=5)]
+                    data["errors"] = 2
+                    found = failures(data)
+                    self.assertEqual(len(found), 1)
+                    self.assertEqual(found[0].locations, (("a/README.md", 2), ("b/README.md", 5)))
+                    self.assertEqual(found[0].detail, f"HTTP {code}")
+                    self.assertEqual(exit_code(found), 1)
+
     def test_no_failures(self):
         self.assertEqual(failures(lychee(successes=[ok(BLOCKED)])), [])
 
@@ -260,9 +274,10 @@ class ReportTests(unittest.TestCase):
             f"- <{BLOCKED}>: HTTP 403 (`topic/README.md:1`, `topic/README.md:2`, "
             "`topic/README.md:3` and 1 more)"])
         # The pull request check reads a generated list; its path says nothing.
-        generated = lychee(errors=[http_error(BLOCKED, 403)],
-                           source="/home/runner/work/_temp/changed-links.md")
-        self.assertEqual(bullets(report(generated)), [f"- <{BLOCKED}>: HTTP 403"])
+        for source in ("/home/runner/work/_temp/changed-links.md", r"C:\temp\changed-links.md"):
+            with self.subTest(source=source):
+                generated = lychee(errors=[http_error(BLOCKED, 403)], source=source)
+                self.assertEqual(bullets(report(generated)), [f"- <{BLOCKED}>: HTTP 403"])
 
     def test_remote_and_file_text_cannot_inject_markup(self):
         hostile = "https://example.test/a`b<c>|"
