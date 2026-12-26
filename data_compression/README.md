@@ -4,6 +4,10 @@
 
    > This paper surveys a variety of data compression methods spanning almost 40 years of research, from the work of Shannon, Fano and Huffman in the 40's, to a technique developed in 1986.
 
+* [A Block-sorting Lossless Data Compression Algorithm](https://www.mit.edu/~6.454/www_fall_2002/bwt/burrowswheeler94.pdf) by Michael Burrows and David J. Wheeler (1994)
+
+   > How can rearranging a block of text make it easier to compress? Burrows and Wheeler show how sorting rotations brings characters with similar contexts together and how a decoder can recover the original order without storing the sorted rotations.
+
 ## Scientific Data Compression
 
 * :scroll: [Fast Error-bounded Lossy HPC Data Compression with SZ](fast_error_bounded_Lossy_hpc_data_compression_with_sz.pdf)
