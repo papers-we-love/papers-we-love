@@ -57,6 +57,10 @@
 
 * [The Part-Time Parliament](https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)
 
+* [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/) by Jeffrey Dean and Luiz André Barroso (2013)
+
+   > A request that waits for many servers can be slow even when each server is usually fast. The authors explain how rare delays become common at the request level and when sending a second copy of a slow request is worth the extra work.
+
 * [There Is More Consensus in Egalitarian Parliaments](https://www.cs.cmu.edu/~dga/papers/epaxos-sosp2013.pdf)
 
 * [Transactional Client-Server Cache Consistency: Alternatives and Performance](http://drum.lib.umd.edu/bitstream/handle/1903/751/CS-TR-3511.pdf)
