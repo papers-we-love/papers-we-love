@@ -6,6 +6,7 @@
 * [Cuckoo Hashing](https://www.brics.dk/RS/01/32/BRICS-RS-01-32.pdf)
 * [Fenwick Tree](https://www.cs.auckland.ac.nz/~peter-f/FTPfiles/TechRep88.pdf) (1993 technical report)
 * [Hopscotch Hashing](https://people.csail.mit.edu/shanir/publications/disc2008_submission_98.pdf)
+* [Skip Lists: A Probabilistic Alternative to Balanced Trees](https://www.cs.miami.edu/home/burt/learning/Csc517.081/docs/pugh90skip.pdf) by William Pugh (1990) - A sorted linked list can support fast searches by giving some nodes extra forward links. Pugh shows how choosing their heights at random yields logarithmic expected search time while keeping insertion and deletion local.
 
 ## Hosted Papers
 
