@@ -1,5 +1,5 @@
-* [A Unified Theory of Garbage Collection](https://www.cs.cornell.edu/courses/cs6120/2019fa/blog/unified-theory-gc/)
-    > An overview for programmers and language implementors for understanding different garbage collection algorithms.
+* [A Unified Theory of Garbage Collection](https://research.ibm.com/publications/a-unified-theory-of-garbage-collection) by David F. Bacon, Perry Cheng and V.T. Rajan (2004) — [PDF](https://web.eecs.umich.edu/~weimerw/2012-4610/reading/bacon-garbage.pdf)
+    > The authors show how tracing and reference counting complement each other and how practical collectors combine them. See also the [Cornell CS 6120 overview](https://www.cs.cornell.edu/courses/cs6120/2019fa/blog/unified-theory-gc/).
 * [A LISP Garbage-Collector for Virtual-Memory Computer Systems](https://doi.org/10.1145/363269.363280)
 
 * [Incremental Collection of Mature Objects](https://static.aminer.org/pdf/PDF/000/465/194/incremental_collection_of_mature_objects.pdf)
