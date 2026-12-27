@@ -225,6 +225,25 @@ class VerdictTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_repeated_failures_count_checks_but_classify_each_url_once(self):
+        data = lychee(errors=[http_error(MISSING, 404)], timeouts=[timeout(MISSING)],
+                      successes=[ok(BLOCKED)], excludes=1)
+        data["timeout_map"]["other/README.md"] = data["timeout_map"].pop("topic/README.md")
+        rendered = report(data)
+        self.assertIn("Checked 4 links: 1 reachable, 2 failed across 1 URL "
+                      "(1 broken, 0 unverifiable), 1 excluded.", rendered)
+        self.assertEqual(bullets(rendered), [
+            f"- <{MISSING}>: HTTP 404 (`other/README.md:1`, `topic/README.md:1`)"])
+        self.assertIn("Result: failed, with 1 broken link.", rendered)
+
+    def test_repeated_blocked_link_counts_once_in_the_baseline(self):
+        data = lychee(errors=[http_error(BLOCKED, 403), http_error(MISSING, 404)],
+                      timeouts=[timeout(BLOCKED, line=3)])
+        rendered = report(data, True, baseline_of(BLOCKED), TODAY)
+        self.assertIn("3 failed across 2 URLs (1 broken, 1 unverifiable, 1 in the baseline)",
+                      rendered)
+        self.assertEqual(len(bullets(rendered)), 1)
+
     def test_summary_sections_and_result(self):
         rendered = report(lychee(
             errors=[http_error(BLOCKED, 403, line=3), http_error(MISSING, 404, line=4),

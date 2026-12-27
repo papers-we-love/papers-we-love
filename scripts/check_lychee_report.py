@@ -194,13 +194,19 @@ def report(data, fail_on_unverifiable=False, baseline=None, today=None, ci=False
     unverifiable = [f for f in found if verdict(f) == "unverifiable"]
     new = [f for f in unverifiable if not is_listed(f, baseline)]
     known = len(unverifiable) - len(new)
+    verdicts = f"{len(broken)} broken, {len(unverifiable)} unverifiable"
+    # Lychee counts checks across source files, but verdicts are per URL.
+    failed_checks = total(data, "errors") + total(data, "timeouts")
+    if failed_checks > len(found):
+        listed = f", {known} in the baseline" if known else ""
+        verdicts = f"{failed_checks} failed across {count(len(found), 'URL')} ({verdicts}{listed})"
+    elif known:
+        verdicts += f" ({known} in the baseline)"
     lines = [
         "## Link reachability check",
         "",
         f"Checked {total(data, 'total')} links: {total(data, 'successful')} reachable, "
-        f"{len(broken)} broken, {len(unverifiable)} unverifiable"
-        f"{f' ({known} in the baseline)' if known else ''}, "
-        f"{total(data, 'excludes')} excluded.",
+        f"{verdicts}, {total(data, 'excludes')} excluded.",
         "",
     ]
     for group, title, note in (
