@@ -53,7 +53,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         with open(log_file, "a", encoding="utf-8") as f:
             f.write(self.path + "\n")
-        if self.path == "/paper.pdf":
+        if self.path in ("/paper.pdf", "/P439.PDF", "/mixed.PdF"):
             body = b"%PDF-1.4\n%valid\n"
         elif self.path == "/A%20B.pdf":
             body = b"%PDF-1.4\n%encoded-space\n"
@@ -126,6 +126,8 @@ done
 : > "${LOG_FILE}"
 
 cat > "${WORK_DIR}/README.md" <<EOF
+- [Uppercase](http://127.0.0.1:${PORT}/P439.PDF)
+- [MixedCase](http://127.0.0.1:${PORT}/mixed.PdF)
 - [Valid](http://127.0.0.1:${PORT}/paper.pdf)
 - [Fake](http://127.0.0.1:${PORT}/not_a_pdf.pdf)
 - [EncodedSpace](http://127.0.0.1:${PORT}/A%20B.pdf)
@@ -171,6 +173,7 @@ import pathlib
 import sys
 
 names = {p.name for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_file()}
+assert {"P439.PDF", "mixed.PdF"} <= names, names
 assert {"escaped%2F.pdf", "encoded%0A.pdf", "query.pdf?file=%2F"} <= names, names
 assert {"escaped%2f.pdf", "encoded%0a.pdf", "query.pdf?file=%2f"}.isdisjoint(names), names
 PY
