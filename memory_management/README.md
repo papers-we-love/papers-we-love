@@ -1,5 +1,9 @@
 ## Memory Management
 
+* [The Working Set Model for Program Behavior](https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf) by Peter J. Denning (1968)
+
+  > How much memory does a running process need right now? Denning estimates that demand from the pages the process has used recently. The model connects changes in locality to decisions about which pages to keep in memory and which processes to run together.
+
 * [A Unified Theory of Garbage Collection](https://web.eecs.umich.edu/~weimerw/2012-4610/reading/bacon-garbage.pdf)
 
 * [Teaching Garbage Collection without Implementing Compilers or Interpreters](https://cs.brown.edu/~sk/Publications/Papers/Published/cgkmf-teach-gc/paper.pdf)
