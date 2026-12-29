@@ -13,6 +13,8 @@ This is a really great paper that is both complex and straightforward. This pape
 
 * [The Rendering Equation](http://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S08/lectures/kajiya.pdf) by James T. Kajiya (1986)
 
+* [Rendering Complex Scenes with Memory-Coherent Ray Tracing](https://pharr.org/matt/assets/coherentrt.pdf) by Matt Pharr, Craig Kolb, Reid Gershbein, and Pat Hanrahan (1997) - The renderer queues rays by region so it can reuse geometry while it is still in memory. In the lake scene (Figure 8), it reloads geometry less often with a 50 MB cache than a depth-first renderer does with 325 MB.
+
 ### Surface reconstruction
 * [Poisson surface reconstruction](http://research.microsoft.com/en-us/um/people/hoppe/poissonrecon.pdf) - [Code](http://www.cs.jhu.edu/~misha/Code/PoissonRecon/Version5.71/)
 
