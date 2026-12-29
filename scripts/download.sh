@@ -5,6 +5,7 @@ command -v wget > /dev/null 2>&1 || { echo "Error: wget not installed." ; exit 1
 command -v grep > /dev/null 2>&1 || { echo "Error: grep not installed." ; exit 1 ; }
 command -v mktemp > /dev/null 2>&1 || { echo "Error: mktemp not installed." ; exit 1 ; }
 command -v link > /dev/null 2>&1 || { echo "Error: link not installed." ; exit 1 ; }
+command -v cksum > /dev/null 2>&1 || { echo "Error: cksum not installed." ; exit 1 ; }
 
 # Percent-decode a URL component like Wget:
 # - %XX (hex) is decoded to its byte, except NUL/control bytes (0x00-0x1F, 0x7F)
@@ -98,18 +99,33 @@ download_for_directory() {
 
         # Scrape URLs from markdown files
         if compgen -G "*.md" > /dev/null; then
-            local urls
-            urls=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep -i '\.pdf')
+            local matches
+            matches=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep -i '\.pdf')
 
-            local url
+            # Plan names across all Markdown files before checking for existing
+            # downloads. The two USENIX papers in crash_only both use candea.pdf.
+            local urls=() names=() source_dirs=()
+            local url path i j checksum
             while IFS= read -r url; do
-                # Ignore empty URLs
-                if [[ -n "${url}" ]]; then
-                    local out_file
-                    out_file=$(_url_to_filename "${url}")
-                    if [[ -z "${out_file}" || "${out_file}" == "." || "${out_file}" == ".." ]]; then
-                        continue
-                    fi
+                [[ -n "${url}" ]] || continue
+                path="${url%%[?#]*}"
+                urls+=("${url}")
+                names+=("$(_url_to_filename "${url}")")
+                source_dirs+=("${path%/*}")
+            done <<< "${matches}"
+
+            for i in "${!urls[@]}"; do
+                url="${urls[i]}"
+                local out_file="${names[i]}"
+                if [[ -n "${out_file}" && "${out_file}" != "." && "${out_file}" != ".." ]]; then
+                    for j in "${!names[@]}"; do
+                        if [[ "${names[j]}" == "${out_file}" && "${source_dirs[j]}" != "${source_dirs[i]}" ]]; then
+                            # Name both papers independently of their order in the index.
+                            checksum=$(printf '%s' "${source_dirs[i]}" | cksum) || continue 2
+                            out_file="${checksum%% *}-${out_file}"
+                            break
+                        fi
+                    done
                     # Preserve idempotency: skip if destination already exists
                     if [[ -e "${out_file}" || -L "${out_file}" ]]; then
                         continue
@@ -124,10 +140,12 @@ download_for_directory() {
                         else
                             echo "Warning: ${url} did not return a valid PDF, skipping." >&2
                         fi
+                    else
+                        echo "Warning: failed to download ${url%%[?#]*}, skipping." >&2
                     fi
                     rm -f -- "${tmp_file}"
                 fi
-            done <<< "${urls}"
+            done
         fi
 
         local pid

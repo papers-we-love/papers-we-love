@@ -5,7 +5,20 @@ Scripts for working with repository content.
 ## Download Utility
 A convenience script to download papers. This will scrape the README.md files for URLs containing links to pdfs and download them to their respective directories.
 
-The download utility is idempotent and can be run multiple times safely. It requires Wget and the system `link` utility for atomic, no-clobber publication.
+The download utility is idempotent and can be run multiple times safely. It
+requires Wget and the standard `cksum` and `link` utilities. It publishes files
+atomically without replacing existing files.
+
+When different URL directories would produce the same filename in one topic,
+the downloader prefixes each name with the `cksum` of its URL directory.
+For example, the two `candea.pdf` papers in `crash_only` keep distinct names
+even if you reorder the links. Any older, unprefixed copy is left untouched.
+
+The comparison includes the scheme and host. Two links to the same paper
+can therefore produce separate copies if one uses HTTP and the other HTTPS,
+or if only one host includes `www.`. Use a consistent URL for each paper.
+If Wget fails, the downloader warns on standard error and continues with
+the remaining links.
 
 ### Usage
 Open your favourite terminal and run:
