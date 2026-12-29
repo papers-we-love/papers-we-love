@@ -58,3 +58,10 @@ The included documents are
   a convergence is attained. These scores can then be used to rank documents. 
   While this algorithm is famous in academia, its not very widely used in the 
   industry (a variant of this algorithm was used by a company called Teoma which was acquired by AskJeeves)
+
+* [Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) - G. V. Cormack, C. L. A. Clarke, and Stefan Büttcher (2009)
+
+  How do you combine two search results when their scores use different scales?
+  Reciprocal rank fusion uses each document's position in each list. With the
+  paper's choice of k = 60, a document ranked third in both lists outscores
+  one ranked first in one list and fiftieth in the other.
