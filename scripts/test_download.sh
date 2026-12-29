@@ -229,6 +229,37 @@ if grep -qvE '^/not_a_pdf\.pdf$' "${LOG_FILE}"; then
 fi
 [[ -z "$(find "${WORK_DIR}" -name '.pwl_download.*' -o -name '*.part')" ]]
 
+# Exercise the extensionless arXiv URLs in datastores and software_engineering_orgs.
+# Send the actual downloads to the local fixture and record the original targets.
+arxiv="${TMP_ROOT}/arxiv"
+mkdir "${arxiv}"
+: > "${arxiv}/requests"
+cat > "${arxiv}/README.md" <<'EOF'
+- [MDCC](https://arxiv.org/pdf/1203.6049)
+- [Happiness](https://arxiv.org/pdf/1904.08239)
+- [Versioned](https://export.arxiv.org/pdf/cs/0001001v2/?ref=notes#page=3)
+- [Abstract](https://arxiv.org/abs/1203.6049)
+- [Not a paper](https://arxiv.org/pdf/notes)
+- [Other host](https://example.org/pdf/1203.6049)
+EOF
+cat > "${arxiv}/wget" <<'SH'
+#!/bin/bash
+printf '%s\n' "$1" >> "${PWL_REQUESTS}"
+shift
+exec "${PWL_WGET}" "${PWL_PDF}" "$@"
+SH
+chmod +x "${arxiv}/wget"
+for _ in 1 2; do
+    PWL_REQUESTS="${arxiv}/requests" PWL_WGET="$(command -v wget)" PWL_PDF="http://127.0.0.1:${PORT}/paper.pdf" \
+        PATH="${arxiv}:${PATH}" "${DOWNLOAD_SH}" "${arxiv}" >/dev/null
+done
+diff -u - "${arxiv}/requests" <<'EOF'
+https://arxiv.org/pdf/1203.6049
+https://arxiv.org/pdf/1904.08239
+https://export.arxiv.org/pdf/cs/0001001v2/?ref=notes#page=3
+EOF
+[[ -s "${arxiv}/1203.6049.pdf" && -s "${arxiv}/1904.08239.pdf" && -s "${arxiv}/0001001v2.pdf?ref=notes" ]]
+
 # A failed request should identify the missing paper without losing its namesake.
 missing="${TMP_ROOT}/missing"
 mkdir "${missing}"

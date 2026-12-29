@@ -100,17 +100,28 @@ download_for_directory() {
         # Scrape URLs from markdown files
         if compgen -G "*.md" > /dev/null; then
             local matches
-            matches=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null | grep -i '\.pdf')
+            matches=$(grep -hEo 'https?://[^[:space:])>]+' ./*.md 2>/dev/null)
+            # Match the direct arXiv routes recognized by check_pdf_links.py.
+            local arxiv_id='([0-9]{4}\.[0-9]{4,5}|[a-zA-Z][a-zA-Z0-9.-]*/[0-9]{7})(v[0-9]+)?'
+            local arxiv_pdf="^https?://((www|export)\.)?arxiv\.org/pdf/${arxiv_id}/?$"
 
             # Plan names across all Markdown files before checking for existing
             # downloads. The two USENIX papers in crash_only both use candea.pdf.
             local urls=() names=() source_dirs=()
-            local url path i j checksum
+            local url path file_url i j checksum
             while IFS= read -r url; do
                 [[ -n "${url}" ]] || continue
                 path="${url%%[?#]*}"
+                file_url="${url}"
+                if [[ "${path}" =~ ${arxiv_pdf} ]]; then
+                    # Keep the .pdf filename from older links, but request the original URL.
+                    file_url="${path%/}.pdf${url#"${path}"}"
+                    path="${path%/}"
+                elif [[ "${url}" != *.[pP][dD][fF]* ]]; then
+                    continue
+                fi
                 urls+=("${url}")
-                names+=("$(_url_to_filename "${url}")")
+                names+=("$(_url_to_filename "${file_url}")")
                 source_dirs+=("${path%/*}")
             done <<< "${matches}"
 
