@@ -50,6 +50,10 @@
 
   This paper presents an autonomous pipeline that synthesizes a database engine for a fixed OLAP workload, using iterative performance evaluation and validation to turn LLM code generation into a high-performance system-building process.
 
+* [Access Path Selection in a Relational Database Management System (1979)](https://raw.githubusercontent.com/shuaimu/homepage/master/docs/teaching/db/26fa/readings/selinger.pdf) by P. Griffiths Selinger, M. M. Astrahan, D. D. Chamberlin, R. A. Lorie, and T. G. Price
+
+  Why might a query optimizer choose a more expensive join? System R keeps the cheapest plan for each “interesting order” of the result. A join that produces rows in the order required by `ORDER BY` can save enough on sorting to win overall.
+
 ## Hosted Papers
 
 * :scroll: [A Solution to the Network Challenges of Data Recovery in Erasure-coded Distributed Storage Systems: A Study on the Facebook Warehouse Cluster](network-challenges-of-data-recovery-in-erasure-coded-distributed-storage-systems.pdf)
