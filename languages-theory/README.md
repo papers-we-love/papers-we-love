@@ -28,3 +28,5 @@ Data Abstraction, and Polymorphism](https://github.com/papers-we-love/papers-we-
 * :scroll: [The Derivative of a Regular Type is its Type of One-Hole Contexts](https://github.com/papers-we-love/papers-we-love/blob/main/languages-theory/the-derivative-of-a-regular-type-one-hole-contexts.pdf)
 
 * :scroll: [Theory in Programming Practice](https://github.com/papers-we-love/papers-we-love/blob/main/languages-theory/theory-in-programming-practice.pdf)
+
+* [Parsing Expression Grammars: A Recognition-Based Syntactic Foundation](https://bford.info/pub/lang/peg.pdf) by Bryan Ford (2004). Ford illustrates prioritized choice with just two letters. On input `ab`, the rule `'a' / 'ab'` leaves `b` unread because the first match wins. Reversing the alternatives consumes both letters.
