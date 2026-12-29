@@ -55,6 +55,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f.write(self.path + "\n")
         if self.path in ("/paper.pdf", "/P439.PDF", "/mixed.PdF"):
             body = b"%PDF-1.4\n%valid\n"
+        elif self.path in ("/hotos03/candea/candea.pdf", "/osdi04/candea/candea.pdf"):
+            body = f"%PDF-1.4\n%{self.path}\n".encode()
         elif self.path == "/A%20B.pdf":
             body = b"%PDF-1.4\n%encoded-space\n"
         elif self.path == "/Sys%5B1980%5D.pdf":
@@ -156,6 +158,14 @@ cat > "${WORK_DIR}/nested/README.md" <<EOF
 - [Nested](http://127.0.0.1:${PORT}/paper.pdf)
 EOF
 
+# Both papers in crash_only/README.md have the same filename on USENIX.
+mkdir "${WORK_DIR}/crash_only"
+cat > "${WORK_DIR}/crash_only/README.md" <<EOF
+- [Crash-Only Software](http://127.0.0.1:${PORT}/hotos03/candea/candea.pdf)
+- [Microreboot](http://127.0.0.1:${PORT}/osdi04/candea/candea.pdf)
+- [Microreboot page 2](http://127.0.0.1:${PORT}/osdi04/candea/candea.pdf#page=2)
+EOF
+
 # 1. First run: valid PDFs, encoded names, %00 preservation, fragments, leading-dash, and query normalization
 "${DOWNLOAD_SH}" "${WORK_DIR}" >/dev/null 2>&1
 [[ -f "${WORK_DIR}/paper.pdf" ]]
@@ -176,7 +186,18 @@ names = {p.name for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_file()}
 assert {"P439.PDF", "mixed.PdF"} <= names, names
 assert {"escaped%2F.pdf", "encoded%0A.pdf", "query.pdf?file=%2F"} <= names, names
 assert {"escaped%2f.pdf", "encoded%0a.pdf", "query.pdf?file=%2f"}.isdisjoint(names), names
+
+topic = pathlib.Path(sys.argv[1]) / "crash_only"
+papers = sorted(p.read_bytes() for p in topic.glob("*.pdf"))
+assert papers == [
+    b"%PDF-1.4\n%/hotos03/candea/candea.pdf\n",
+    b"%PDF-1.4\n%/osdi04/candea/candea.pdf\n",
+], papers
+# Changing the order must not cause either paper to be downloaded again.
+index = topic / "README.md"
+index.write_text("".join(reversed(index.read_text().splitlines(keepends=True))))
 PY
+[[ "$(grep -c '/candea/candea\.pdf$' "${LOG_FILE}")" -eq 2 ]]
 # Equivalent escape spellings must not cause a second download.
 [[ "$(grep -ci '^/escaped%2f\.pdf$' "${LOG_FILE}")" -eq 1 ]]
 [[ "$(grep -ci '^/encoded%0a\.pdf$' "${LOG_FILE}")" -eq 1 ]]
@@ -207,6 +228,18 @@ if grep -qvE '^/not_a_pdf\.pdf$' "${LOG_FILE}"; then
     exit 1
 fi
 [[ -z "$(find "${WORK_DIR}" -name '.pwl_download.*' -o -name '*.part')" ]]
+
+# A failed request should identify the missing paper without losing its namesake.
+missing="${TMP_ROOT}/missing"
+mkdir "${missing}"
+cat > "${missing}/README.md" <<EOF
+- [Missing](http://127.0.0.1:${PORT}/missing/candea.pdf)
+- [HotOS](http://127.0.0.1:${PORT}/hotos03/candea/candea.pdf)
+EOF
+"${DOWNLOAD_SH}" "${missing}" >/dev/null 2>"${TMP_ROOT}/warnings"
+grep -Fq "Warning: failed to download http://127.0.0.1:${PORT}/missing/candea.pdf" "${TMP_ROOT}/warnings"
+grep -Fq '%/hotos03/candea/candea.pdf' "${missing}/"*-candea.pdf
+[[ -z "$(find "${missing}" -name '.pwl_download.*')" ]]
 
 # 3. Race / no-clobber (regular file): destination created mid-download must not be overwritten
 cat > "${RACE_DIR}/README.md" <<EOF
