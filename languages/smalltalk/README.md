@@ -1,4 +1,4 @@
 # Smalltalk
 
-* :scroll: [Design Principles Behind Smalltalk](Design-Principles-Behind-Smalltalk.pdf)
-* :scroll: [The Early History of Smalltalk, by Alan Kay](The-Early-History-Of-Smalltalk.pdf)
+* [:scroll:](Design-Principles-Behind-Smalltalk.pdf) [Design Principles Behind Smalltalk](https://rmod-files.lille.inria.fr/FreeBooks/BlueBookHughes/Design%20Principles%20Behind%20Smalltalk.pdf) - Daniel H. H. Ingalls (1981). Sets out the principles that guided the design of Smalltalk, starting from the aim that one person should be able to understand the whole system. It discusses uniform communicating objects, modularity, classification, polymorphism, factoring and the argument that an operating system should not be needed as a separate thing from the language.
+* [:scroll:](The-Early-History-Of-Smalltalk.pdf) [The Early History of Smalltalk](https://tinlizzie.org/VPRIPapers/hc_smalltalk_history.pdf) - Alan C. Kay (1993). Kay's first-person account of how Smalltalk arose from ideas of the 1960s and developed at Xerox PARC. It describes the design as built from a single kind of object that hides its state and process and is used only through messages.

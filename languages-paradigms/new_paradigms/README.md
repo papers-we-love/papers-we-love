@@ -1,3 +1,3 @@
 # New Paradigms
 
-* :scroll: [Cognitive Computing Programming Paradigm: A Corelet Language for Composing Networks of Neurosynaptic Cores](cognitive-computing-programming-paradigm-corelet-language.pdf)
+* [:scroll:](cognitive-computing-programming-paradigm-corelet-language.pdf) [Cognitive Computing Programming Paradigm: A Corelet Language for Composing Networks of Neurosynaptic Cores](https://www.tmwong.org/doc/Amir2013-IJCNN-Corelet.pdf) - Arnon Amir et al. (2013). Introduces a programming paradigm for IBM's TrueNorth architecture built on the corelet, an abstraction of a network of neurosynaptic cores that exposes only its external inputs and outputs. It provides an object-oriented language, a library of reusable corelets and a programming environment, motivated by the unsuitability of sequential von Neumann programming for such hardware.

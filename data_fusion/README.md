@@ -1,6 +1,6 @@
 # Data Fusion
 
-* [:scroll:](a-new-approach-to-linear-filtering-and-prediction-problems.pdf) [A New Approach to Linear Filtering and Prediction Problems](https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf) by R. E. Kalman
+* [:scroll:](a-new-approach-to-linear-filtering-and-prediction-problems.pdf) [A New Approach to Linear Filtering and Prediction Problems](https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf) - R. E. Kalman (1960). Recasts the filtering and prediction problem in terms of state transitions, giving an equation for the error covariance from which the optimal linear filter follows, for stationary and nonstationary signals alike. It also shows that filtering is the dual of the noise-free regulator problem.
 
 > The Kalman Filter is a prediction-correction algorithm named after Rudolf E. Kálmán (1930-2016), by which we calculate recursively a dynamical system state at time t_{k} using state at previous time u_{k-1} and new information b_{k} only. This technique is presented as a generalization of the least squares model for problems with varying mean and additive noise.
 

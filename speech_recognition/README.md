@@ -2,6 +2,6 @@
 
 ## External Papers
 
-* [A tutorial on hidden Markov models and selected applications in speech recognition](https://www.cs.cmu.edu/~cga/behavior/rabiner1.pdf)
-* [Weighted Finite-State Transducers in Speech Recognition](http://www.cs.nyu.edu/~mohri/pub/csl01.pdf)
-* [Decoding speech in the presence of other sources](https://laslab.org/wp-content/uploads/2021/09/decoding_speech_in_the_presence_of_other_sources.pdf)
+* [A tutorial on hidden Markov models and selected applications in speech recognition](https://www.cs.cmu.edu/~cga/behavior/rabiner1.pdf) - Lawrence R. Rabiner (1989). Explains hidden Markov models starting from Markov chains and simple examples. It is organized around three problems (scoring an observation sequence against a model, finding the best state sequence, and adjusting the model's parameters) and then applies the solutions to speech recognition.
+* [Weighted Finite-State Transducers in Speech Recognition](http://www.cs.nyu.edu/~mohri/pub/csl01.pdf) - Mehryar Mohri, Fernando Pereira and Michael Riley (2002). Surveys how HMMs, context dependency, pronunciation dictionaries and grammars can all be expressed as weighted finite-state transducers, so that the same general algorithms combine and optimize them. One example system with a 40,000-word vocabulary runs in real time on a simple decoder.
+* [Decoding speech in the presence of other sources](https://laslab.org/wp-content/uploads/2021/09/decoding_speech_in_the_presence_of_other_sources.pdf) - J.P. Barker, M.P. Cooke and D.P.W. Ellis (2005). Proposes a statistical framework for recognizing speech mixed with other sound sources that needs no models of the background, searching jointly for the word sequence and the signal fragments that belong to the speech. The resulting speech fragment decoder greatly lowers error rates on small-vocabulary tasks in high noise.

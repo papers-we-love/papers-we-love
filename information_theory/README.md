@@ -1,5 +1,4 @@
 # Information Theory
 
-* :scroll: [A Mathematical Theory of Communication](a-mathematical-theory-of-communication-1948.pdf)
-* [Differential Privacy](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/dwork.pdf)
-  * How do we quantify the exposure an individual faces from being included in a statistical dataset?  How do we anonymize aggregated data in a way that has formal guarantees?
+* [:scroll:](a-mathematical-theory-of-communication-1948.pdf) [A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) - C. E. Shannon (1948). Develops a mathematical theory of communication that sets meaning aside and measures information with a logarithmic measure, leading to entropy and channel capacity. It extends earlier work by Nyquist and Hartley to account for noise and for the statistical structure of messages.
+* [Differential Privacy](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/dwork.pdf) - Cynthia Dwork (2006). How do we quantify the exposure an individual faces from being included in a statistical dataset? How do we anonymize aggregated data in a way that has formal guarantees?

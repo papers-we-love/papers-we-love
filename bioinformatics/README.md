@@ -2,6 +2,6 @@
 
 ## Sequence Analysis
 
-* [SneakySnake: A Fast and Accurate Universal Genome Pre-Alignment Filter for CPUs, GPUs, and FPGAs (2019)](https://arxiv.org/abs/1910.09020v2)
-* [Shouji: a fast and efficient pre-alignment filter for sequence alignment (2019)](https://arxiv.org/pdf/1809.07858)
-* [Shifted Hamming distance: a fast and accurate SIMD-friendly filter to accelerate alignment verification in read mapping (2015)](https://doi.org/10.1093/bioinformatics/btu856)
+* [SneakySnake: A Fast and Accurate Universal Genome Pre-Alignment Filter for CPUs, GPUs, and FPGAs](https://arxiv.org/abs/1910.09020v2) - Mohammed Alser, Taha Shahroodi, Juan Gómez-Luna, Can Alkan and Onur Mutlu (2019). Introduces SneakySnake, a filter that rejects dissimilar DNA sequence pairs before costly alignment by recasting approximate string matching as the single net routing problem from chip layout. It runs on CPUs, GPUs and FPGAs and is reported to speed up existing sequence aligners.
+* [Shouji: a fast and efficient pre-alignment filter for sequence alignment](https://arxiv.org/pdf/1809.07858) - Mohammed Alser, Hasan Hassan, Akash Kumar, Onur Mutlu and Can Alkan (2018). Introduces Shouji, a parallel pre-alignment filter that finds the common subsequences of two DNA sequences to discard dissimilar pairs before dynamic programming alignment, with an FPGA accelerator. It reports higher filtering accuracy than GateKeeper and SHD without changing the aligner's capabilities.
+* [Shifted Hamming distance: a fast and accurate SIMD-friendly filter to accelerate alignment verification in read mapping](https://doi.org/10.1093/bioinformatics/btu856) - Hongyi Xin et al. (2015). Introduces Shifted Hamming Distance, a bit-parallel and SIMD-parallel filter that quickly rejects sequence pairs with more errors than a set threshold during read mapping. Because it only rejects pairs above the threshold, it can be used with any mapper that verifies candidates by alignment.
