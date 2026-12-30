@@ -353,6 +353,27 @@ class CommandLine(unittest.TestCase):
             result = self.run_cli(root)
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
 
+    def test_directories_git_does_not_track_are_not_topics(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.tree(root, {"topic/README.md": doc(ENTRY),
+                             "scratch/output.txt": "made by a build step\n",
+                             "topic/cache/tmp.txt": "untracked too\n"})
+            git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@example.org"]
+            subprocess.run(git + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "topic/README.md"], check=True)
+            result = self.run_cli(root)
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
+    def test_tracked_directory_without_readme_is_still_reported(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.tree(root, {"topic/README.md": doc(ENTRY), "other/notes.txt": "tracked\n"})
+            git = ["git", "-C", root]
+            subprocess.run(git + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "."], check=True)
+            result = self.run_cli(root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("other/README.md:1: readme-missing", result.stdout)
+
     def test_findings_are_printed_with_path_and_line_and_exit_one(self):
         with tempfile.TemporaryDirectory() as root:
             self.tree(root, {"topic/README.md": doc("* [A Paper](https://example.org/a.pdf)"),
