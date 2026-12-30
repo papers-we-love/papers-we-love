@@ -340,6 +340,11 @@ class ApplyRefusals(unittest.TestCase):
         kept = [{"label": "Follow-up", "url": "https://example.org/glitch.pdf"}]
         self.assertEqual(apply(text, filled(text, extras=kept), max_year=2026)[1:], ([], 1))
 
+    def test_emphasis_closing_after_a_bare_url_is_not_part_of_it(self):
+        text = doc(self.LINE, "", "    *Available: https://example.org/glitch.pdf*")
+        kept = [{"label": "Copy", "url": "https://example.org/glitch.pdf"}]
+        self.assertEqual(apply(text, filled(text, extras=kept), max_year=2026)[1:], ([], 1))
+
     def test_url_inside_an_archive_link_is_not_a_second_link(self):
         archived = "https://web.archive.org/web/2020/https://example.org/a.txt"
         text = doc(self.LINE, "  * [Copy](%s)" % archived)
