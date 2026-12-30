@@ -26,7 +26,8 @@ Optional introduction: one or two short paragraphs.
 
 - The first line is the only `#` heading. Sections use `##`, and `###` inside
   a section. A heading is plain text: no link, no emoji, no HTML.
-- Bullets use `*`. An entry is one line. There are no blank lines between
+- Bullets use `*`. An entry is one line, and it is a bullet: not a paragraph that
+  opens with a link, and not followed by a blockquote. There are no blank lines between
   entries in a list and no nested bullets under a paper.
 - Links are inline. Reference-style links and raw HTML are not used.
 - One blank line before and after each heading. No trailing whitespace. The

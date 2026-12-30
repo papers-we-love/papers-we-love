@@ -16,8 +16,9 @@ import argparse
 from collections import Counter
 import os
 import re
+import subprocess
 import sys
-from typing import Callable, Iterable, List, NamedTuple
+from typing import Callable, Iterable, List, NamedTuple, Optional, Set
 from urllib.parse import unquote
 
 
@@ -36,6 +37,8 @@ _LINK = r"\[.+?\]\(" + _URL + r"\)"
 _HEADING = re.compile(r"(#{1,6})\s+(.*)$")
 _BULLET = re.compile(r"(\s*)([*+-]|\d+\.)\s+(.*)$")
 _REFERENCE = re.compile(r"\[[^\]]+\]:\s*\S")
+# A paragraph that opens with a link, after any emphasis or scroll marker.
+_LOOSE_ENTRY = re.compile(r"(?:(?::scroll:|\U0001F4DC)\s*)?[*_]{0,3}\[[^\]]+\]\(")
 _HTML = re.compile(r"<[A-Za-z/!][^>]*>")
 _CODE_SPAN = re.compile(r"`[^`]*`")
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
@@ -96,6 +99,8 @@ _MESSAGES = {
     "html": "raw HTML is not used",
     "trailing-whitespace": "trailing whitespace",
     "final-newline": "the file must end with exactly one newline",
+    "entry-unbulleted": "an entry is a `*` bullet, not a paragraph",
+    "blockquote": "no blockquotes: a description goes on the entry's line",
     "entry-link": "an entry starts with `[Title](url)`",
     "entry-bare": "entry has no authors, year or description",
     "entry-year": "entry has no `(Year)`",
@@ -190,6 +195,10 @@ def lint_text(text: str, pdfs: Iterable[str] = (), subdirs: Iterable[str] = (),
         if not bullet:
             if _REFERENCE.match(line):
                 report(number, "reference-link")
+            elif line.lstrip().startswith(">"):
+                report(number, "blockquote")
+            elif previous != "bullet" and _LOOSE_ENTRY.match(line):
+                report(number, "entry-unbulleted")
             elif previous == "bullet":
                 report(number, "entry-multiline")
                 previous = "text"
@@ -255,31 +264,55 @@ def lint_text(text: str, pdfs: Iterable[str] = (), subdirs: Iterable[str] = (),
     return found
 
 
-def _children(directory: str):
+def tracked_directories(root: str) -> Optional[Set[str]]:
+    """Absolute paths of the directories that hold a file git tracks.
+
+    None when `root` is not in a git work tree, in which case every directory
+    counts. A directory git does not track (a build step's output, say) is not
+    part of the collection and needs no README.
+    """
+    try:
+        listing = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True,
+                                 text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    tracked = set()
+    for name in filter(None, listing.split("\0")):
+        parent = os.path.dirname(os.path.join(os.path.abspath(root), name))
+        while parent not in tracked and len(parent) > len(os.path.abspath(root)):
+            tracked.add(parent)
+            parent = os.path.dirname(parent)
+    return tracked
+
+
+def _children(directory: str, tracked: Optional[Set[str]] = None):
     """Names of the PDFs and visible subdirectories directly in `directory`."""
     pdfs, subdirs = [], []
     for entry in sorted(os.scandir(directory), key=lambda item: item.name):
         if entry.is_dir() and not entry.name.startswith("."):
-            subdirs.append(entry.name)
+            if tracked is None or os.path.abspath(entry.path) in tracked:
+                subdirs.append(entry.name)
         elif entry.is_file() and entry.name.lower().endswith(".pdf"):
             pdfs.append(entry.name)
     return pdfs, subdirs
 
 
-def topic_directories(root: str) -> List[str]:
+def topic_directories(root: str, tracked: Optional[Set[str]] = None) -> List[str]:
     """Every directory below `root` that should hold a topic README."""
     topics = []
     for current, dirs, _files in os.walk(root):
         dirs[:] = sorted(name for name in dirs if not name.startswith(".")
-                         and not (current == root and name == "scripts"))
+                         and not (current == root and name == "scripts")
+                         and (tracked is None
+                              or os.path.abspath(os.path.join(current, name)) in tracked))
         if current != root:
             topics.append(current)
     return topics
 
 
-def lint_file(path: str) -> List[Finding]:
+def lint_file(path: str, tracked: Optional[Set[str]] = None) -> List[Finding]:
     directory = os.path.dirname(path) or "."
-    pdfs, subdirs = _children(directory)
+    pdfs, subdirs = _children(directory, tracked)
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     return lint_text(text, pdfs=pdfs, subdirs=subdirs,
@@ -294,15 +327,16 @@ def main(argv=None) -> int:
     parser.add_argument("--summary", action="store_true", help="print counts by code")
     args = parser.parse_args(argv)
 
+    tracked = tracked_directories(args.root)
     results = []  # (relative path, Finding)
     if args.files:
         paths = [os.path.join(args.root, name) for name in args.files]
     else:
-        paths = [os.path.join(topic, "README.md") for topic in topic_directories(args.root)]
+        paths = [os.path.join(topic, "README.md") for topic in topic_directories(args.root, tracked)]
     for path in paths:
         relative = os.path.relpath(path, args.root)
         if os.path.isfile(path):
-            results.extend((relative, finding) for finding in lint_file(path))
+            results.extend((relative, finding) for finding in lint_file(path, tracked))
         else:
             results.append((relative, Finding(1, "readme-missing",
                                               "this directory has no README.md")))

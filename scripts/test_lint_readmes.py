@@ -107,6 +107,28 @@ class FileLayout(unittest.TestCase):
     def test_paragraph_after_a_blank_line_is_allowed(self):
         self.assertEqual(lint(doc("Intro.", "", ENTRY), pdfs=(), subdirs=()), [])
 
+    def test_entry_written_as_a_paragraph(self):
+        found = lint(doc("[A Paper](https://example.org/a.pdf) - Ada Lovelace (1843). Why."),
+                     pdfs=(), subdirs=())
+        self.assertEqual([(f.line, f.code) for f in found], [(3, "entry-unbulleted")])
+
+    def test_emphasised_or_scroll_marked_paragraph_entry(self):
+        for start in ("**[A Paper](https://example.org/a.pdf)**", ":scroll: [A Paper](a.pdf)"):
+            with self.subTest(start=start):
+                self.assertEqual(codes(doc("Intro.", "", start), pdfs=(), subdirs=()),
+                                 ["entry-unbulleted"])
+
+    def test_link_inside_a_sentence_is_not_an_entry(self):
+        text = doc("See [the guide](https://example.org/g) first.", "", ENTRY)
+        self.assertEqual(lint(text, pdfs=(), subdirs=()), [])
+
+    def test_blockquote(self):
+        found = lint(doc(ENTRY, "", "> A note about it."), pdfs=(), subdirs=())
+        self.assertEqual([(f.line, f.code) for f in found], [(5, "blockquote")])
+
+    def test_quote_mark_inside_code_fence_is_not_a_blockquote(self):
+        self.assertEqual(lint(doc("```", "> prompt", "```", "", ENTRY), pdfs=(), subdirs=()), [])
+
     def test_reference_style_link(self):
         text = doc("* [A Paper][a] - Ada Lovelace (1843). Why.", "", "[a]: https://example.org/a.pdf")
         self.assertIn("reference-link", codes(text, pdfs=(), subdirs=()))
@@ -330,6 +352,27 @@ class CommandLine(unittest.TestCase):
             })
             result = self.run_cli(root)
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
+    def test_directories_git_does_not_track_are_not_topics(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.tree(root, {"topic/README.md": doc(ENTRY),
+                             "scratch/output.txt": "made by a build step\n",
+                             "topic/cache/tmp.txt": "untracked too\n"})
+            git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@example.org"]
+            subprocess.run(git + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "topic/README.md"], check=True)
+            result = self.run_cli(root)
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
+    def test_tracked_directory_without_readme_is_still_reported(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.tree(root, {"topic/README.md": doc(ENTRY), "other/notes.txt": "tracked\n"})
+            git = ["git", "-C", root]
+            subprocess.run(git + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "."], check=True)
+            result = self.run_cli(root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("other/README.md:1: readme-missing", result.stdout)
 
     def test_findings_are_printed_with_path_and_line_and_exit_one(self):
         with tempfile.TemporaryDirectory() as root:

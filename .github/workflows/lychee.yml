@@ -51,6 +51,13 @@ jobs:
           python3 scripts/test_format_readmes.py
           python3 scripts/test_readme_entries.py
 
+      # Every topic README, not only the changed ones: a PDF or directory
+      # added without an entry is a finding in a README the change left alone.
+      - name: Check topic READMEs against the format
+        run: |
+          python3 scripts/lint_readmes.py
+          python3 scripts/format_readmes.py --check
+
       - name: Select new and modified Markdown link targets
         id: targets
         env:

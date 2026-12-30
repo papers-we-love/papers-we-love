@@ -261,6 +261,9 @@ python3 scripts/lint_readmes.py --summary          # counts by finding code
 python3 scripts/lint_readmes.py datastores/README.md
 ```
 
+CI runs it over every topic README on each pull request and push to `main`,
+together with `format_readmes.py --check`, and fails on any finding.
+
 Each finding is printed as `path:line: code message`, and the exit status is 1
 when there are any. Findings about the directory itself, such as a PDF with no
 entry or a subdirectory that is not listed, are reported on line 1. With no
