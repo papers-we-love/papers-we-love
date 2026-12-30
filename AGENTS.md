@@ -5,7 +5,8 @@
 Papers We Love is a curated directory of academic computer-science papers.
 Most changes add or correct entries in topic-level `README.md` files; a smaller
 set of papers is hosted in the repository. This is not an application project:
-there is no package manager, build, or unit-test suite.
+there is no package manager or build. `scripts/` holds the downloader and the
+link checkers, each with tests that CI runs.
 
 ## Layout
 
@@ -28,6 +29,11 @@ there is no package manager, build, or unit-test suite.
 - Include the publication year with a new listing when it is known.
 - Prefer a stable, direct source link and verify that the link reaches the
   intended paper before submitting it.
+- Link to the PDF itself. A GitHub `/blob/` URL returns an HTML viewer; use
+  the `raw.githubusercontent.com` form.
+- When several copies exist, prefer the author's own site, then a university
+  or publisher page, then a course copy. Use the Wayback Machine only as a
+  last resort.
 - Use `:scroll:` for a repository-hosted paper. A hosted paper must also have
   its source URL recorded in that topic's README.
 - Respect copyright: only add a paper file when its license permits digital
@@ -37,8 +43,17 @@ there is no package manager, build, or unit-test suite.
 
 ## Scripts and validation
 
-- Run `bash -n scripts/download.sh` after changing the downloader.
-- The CI workflow checks Markdown links with Lychee. For edited entries,
+- After changing the downloader, run `bash -n scripts/download.sh`,
+  `python3 scripts/test_download_urls.py` and `bash scripts/test_download.sh`.
+- After changing a link checker, run `python3 scripts/test_check_pdf_links.py`,
+  `python3 scripts/test_check_lychee_report.py` and
+  `python3 scripts/test_changed_markdown_links.py`.
+- `scripts/link_baseline.txt` lists links known to be unverifiable from CI
+  (`URL YYYY-MM-DD reason`). Add to it only for a link confirmed working by
+  hand; never to silence a broken link.
+- CI checks changed links with Lychee and checks that expected PDF links
+  return PDF bytes. Each link is verified, broken or unverifiable; see
+  `scripts/README.md`. For edited entries,
   manually validate new or changed URLs; run a local Lychee check when it is
   available rather than treating a successful Markdown parse as link
   validation.
