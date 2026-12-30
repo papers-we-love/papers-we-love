@@ -1,13 +1,15 @@
 # Privacy
 
-* [k-ANONYMITY: A model for Protecting Privacy (1998)](https://epic.org/wp-content/uploads/privacy/reidentification/Sweeney_Article.pdf)
-* [Differential Privacy(2006)](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/dwork.pdf)
-* [Robust De-anonymization of Large Sparse Datasets(2008)](https://www.cs.cornell.edu/~shmat/shmat_oak08netflix.pdf)
-* [Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization(2010)](https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/)
-* [Timing Attacks on Web Privacy(2000)](https://www.cs.jhu.edu/~rubin/courses/fall03/papers/timing.pdf)
-* [Protecting Browser State from Web Privacy Attacks(2006)](https://crypto.stanford.edu/sameorigin/sameorigin.pdf)
-* [KHyperLogLog: Estimating Reidentifiability and Joinability of Large Data at Scale(2019)](https://storage.googleapis.com/gweb-research2023-media/pubtools/4798.pdf)
+* [k-ANONYMITY: A model for Protecting Privacy](https://epic.org/wp-content/uploads/privacy/reidentification/Sweeney_Article.pdf) - Latanya Sweeney (2002). Sets out a rule for releasing data about people: each record must be indistinguishable from several others on the attributes that could be matched against outside sources. Sweeney shows how such matching can re-identify individuals, and describes attacks that remain possible unless releases are managed with care.
+* [Differential Privacy](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/dwork.pdf) - Cynthia Dwork (2006). Proves that a useful statistical database cannot guarantee that nothing new is learned about a person, since outside information can fill the gap, even for people absent from the data. Dwork proposes differential privacy instead, which limits the added risk of taking part, and shows how calibrated noise achieves it.
+* [Robust De-anonymization of Large Sparse Datasets](https://www.cs.cornell.edu/~shmat/shmat_oak08netflix.pdf) - Arvind Narayanan and Vitaly Shmatikov (2008). Presents algorithms that pick out a person's record in large, sparse anonymized data even when the attacker knows only a little, and some of it wrongly. On the Netflix Prize ratings, a handful of known movie ratings can single out a subscriber, so stripping identifiers does not protect such data.
+* [Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization](https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/) - Paul Ohm (2010). Argues that easy re-identification undermines privacy laws that rely on anonymization or on the idea of personally identifiable information, because data cannot be both useful and perfectly anonymous. Ohm proposes that regulators instead weigh the risk of re-identification in each context against the value of the information flow.
+* [Timing Attacks on Web Privacy](https://www.cs.jhu.edu/~rubin/courses/fall03/papers/timing.pdf) - Edward W. Felten and Michael A. Schneider (2000). Shows that a Web site can find out whether a visitor has recently viewed unrelated pages by timing browser operations, since caching leaves traces. Turning off common browser features does not stop it, and the authors find that even a redesigned browser can block only some of the attacks.
+* [Protecting Browser State from Web Privacy Attacks](https://crypto.stanford.edu/sameorigin/sameorigin.pdf) - Collin Jackson, Andrew Bortz, Dan Boneh and John C Mitchell (2006). Shows how sites can track users through the browser cache and the coloring of visited links, and builds two Firefox extensions that limit that state to the site that stored it. It also argues that cooperating sites can still follow users despite such isolation.
+* [KHyperLogLog: Estimating Reidentifiability and Joinability of Large Data at Scale](https://storage.googleapis.com/gweb-research2023-media/pubtools/4798.pdf) - Pern Hui Chia et al. (2019). Introduces KHyperLogLog, an approximate-counting sketch that estimates, in one pass and with little memory, how identifying a data field is and how readily two data sets could be linked. This lets organizations repeat such privacy checks on data too large to analyze exactly.
 
 ## Other Sources
 
-* [Privacy Papers for Visual Data](https://github.com/brighter-ai/awesome-privacy-papers)
+## Related
+
+* [Privacy Papers for Visual Data](https://github.com/brighter-ai/awesome-privacy-papers) - A curated GitHub list of machine learning and deep learning papers about privacy in visual data.

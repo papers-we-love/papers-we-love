@@ -1,30 +1,10 @@
 # Memory Management
 
-* [The Working Set Model for Program Behavior](https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf) by Peter J. Denning (1968)
-
-  > How much memory does a running process need right now? Denning estimates that demand from the pages the process has used recently. The model connects changes in locality to decisions about which pages to keep in memory and which processes to run together.
-
-* [A Unified Theory of Garbage Collection](https://web.eecs.umich.edu/~weimerw/2012-4610/reading/bacon-garbage.pdf)
-* [Teaching Garbage Collection without Implementing Compilers or Interpreters](https://cs.brown.edu/~sk/Publications/Papers/Published/cgkmf-teach-gc/paper.pdf)
-* [Message Analysis Guided Allocation and Low Pause Incremental GC in a Concurrent Language](http://user.it.uu.se/~kostis/Papers/ismm04.pdf)
-* [And Then There Were None: A Stall-Free Real-Time Garbage Collector for Reconfigurable Hardware](https://cacm.acm.org/magazines/2013/12/169948-and-then-there-were-none/fulltext)
-* [The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://www.usenix.org/legacy/publications/library/proceedings/bos94/bonwick.html)
-  * [ASCII version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.a)
-  * [POSTSCRIPT version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.ps)
-* :scroll: [ScatterAlloc: Massively Parallel Dynamic Memory Allocation for the GPU](scatteralloc-massively-parallel-dynamic-memory-allocation-for-the-gpu.pdf)
-
-  Presents a useful algorithm as well as considerations relevant to designing algorithms for GPUs.
-
-* [:scroll:](making-lockless-synchronization-fast.pdf) [Making Lockless Synchronization Fast: Performance Implications of Memory Reclamation](http://www.rdrop.com/users/paulmck/RCU/hart_ipdps06.pdf)
-
-    Multicore systems are ubiquitous but modern concurrent programming
-techniques still do not see wide-spread adoption. Most concurrent software
-(developed in low-level languages) still relies on error-prone and unscalable
-memory management techniques for correctness despite the introduction of
-superior methods over 30 years ago. Safe memory reclamation allows for
-performant and robust memory management that is also suitable for advanced
-concurrent programming techniques such as non-blocking synchronization. If
-properly used, safe memory reclamation techniques allow improved performance and
-simplicity without the complexity of full-blown garbage collection. This paper
-provides a terrific overview of common safe memory reclamation mechanisms and
-then explores their performance implications.
+* [The Working Set Model for Program Behavior](https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf) - Peter J. Denning (1967). How much memory does a running process need right now? Denning estimates that demand from the pages the process has used recently. The model connects changes in locality to decisions about which pages to keep in memory and which processes to run together.
+* [A Unified Theory of Garbage Collection](https://web.eecs.umich.edu/~weimerw/2012-4610/reading/bacon-garbage.pdf) - David F. Bacon, Perry Cheng and V.T. Rajan (2004). Argues that the two classic collection techniques are mirror images of one another, one working from live objects and the other from dead ones, and that practical high-performance collectors mix the two. Cost measures for the resulting designs make their trade-offs directly comparable.
+* [Teaching Garbage Collection without Implementing Compilers or Interpreters](https://cs.brown.edu/~sk/Publications/Papers/Published/cgkmf-teach-gc/paper.pdf) - Gregory H. Cooper, Arjun Guha, Shriram Krishnamurthi, Jay McCarthy and Robert Bruce Findler (2013). Presents a framework in which students write and debug garbage collectors that manage memory for programs in an ordinary language, without first having to learn compiler or interpreter techniques. The authors report using it in courses at several institutions, where solution quality and testing improved.
+* [Message Analysis-Guided Allocation and Low-Pause Incremental Garbage Collection in a Concurrent Language](http://user.it.uu.se/~kostis/Papers/ismm04.pdf) - Konstantinos Sagonas and Jesper Wilhelmsson (2004). Describes an Erlang runtime with per-process heaps in which a compile-time analysis predicts which data will be sent as messages and places it in a shared area. It adds a generational, incremental collector aimed at the short pauses that soft real-time applications need.
+* [And Then There Were None: A Stall-Free Real-Time Garbage Collector for Reconfigurable Hardware](https://cacm.acm.org/magazines/2013/12/169948-and-then-there-were-none/fulltext) - David F. Bacon, Perry Cheng and Sunil Shukla (2012). Presents a garbage collector built entirely in FPGA hardware that runs alongside the program without ever pausing it. The authors report that it takes very little of the chip's logic and, in hardware, outperforms pausing collectors on every measure they compare.
+* [The Slab Allocator: An Object-Caching Kernel Memory Allocator](https://www.usenix.org/legacy/publications/library/proceedings/bos94/bonwick.html) - Jeff Bonwick (1994). Introduces the slab allocator for Sun's SunOS kernel, which keeps freed objects in per-type caches in their initialized state so they can be reused cheaply. It also covers reclaiming memory under pressure, cache coloring and debugging aids. ([ASCII version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.a), [PostScript version](https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.ps))
+* [:scroll:](scatteralloc-massively-parallel-dynamic-memory-allocation-for-the-gpu.pdf) [ScatterAlloc: Massively Parallel Dynamic Memory Allocation for the GPU](https://web.archive.org/web/20130224062211id_/http://www.icg.tugraz.at/Members/steinber/scatteralloc-1) - Markus Steinberger, Michael Kenzel, Bernhard Kainz and Dieter Schmalstieg (2012). Presents a useful algorithm as well as considerations relevant to designing algorithms for GPUs.
+* [:scroll:](making-lockless-synchronization-fast.pdf) [Making Lockless Synchronization Fast: Performance Implications of Memory Reclamation](http://www.rdrop.com/users/paulmck/RCU/hart_ipdps06.pdf) - Thomas E. Hart, Paul E. McKenney and Angela Demke Brown (2006). Multicore systems are ubiquitous but modern concurrent programming techniques still do not see wide-spread adoption. Most concurrent software (developed in low-level languages) still relies on error-prone and unscalable memory management techniques for correctness despite the introduction of superior methods over 30 years ago. Safe memory reclamation allows for performant and robust memory management that is also suitable for advanced concurrent programming techniques such as non-blocking synchronization. If properly used, safe memory reclamation techniques allow improved performance and simplicity without the complexity of full-blown garbage collection. This paper provides a terrific overview of common safe memory reclamation mechanisms and then explores their performance implications.

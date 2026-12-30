@@ -1,26 +1,15 @@
 # Data Compression
 
-* :scroll: [Data Compression](data-compression.pdf)
-
-   > This paper surveys a variety of data compression methods spanning almost 40 years of research, from the work of Shannon, Fano and Huffman in the 40's, to a technique developed in 1986.
-
-* [A Block-sorting Lossless Data Compression Algorithm](https://www.mit.edu/~6.454/www_fall_2002/bwt/burrowswheeler94.pdf) by Michael Burrows and David J. Wheeler (1994)
-
-   > How can rearranging a block of text make it easier to compress? Burrows and Wheeler show how sorting rotations brings characters with similar contexts together and how a decoder can recover the original order without storing the sorted rotations.
+* [:scroll:](data-compression.pdf) [Data Compression](https://ics.uci.edu/~dhirschb/pubs/DataCompression.pdf) - Debra A. Lelewer and Daniel S. Hirschberg (1987). This paper surveys a variety of data compression methods spanning almost 40 years of research, from the work of Shannon, Fano and Huffman in the 40's, to a technique developed in 1986.
+* [A Block-sorting Lossless Data Compression Algorithm](https://www.mit.edu/~6.454/www_fall_2002/bwt/burrowswheeler94.pdf) - M. Burrows and D.J. Wheeler (1994). How can rearranging a block of text make it easier to compress? Burrows and Wheeler show how sorting rotations brings characters with similar contexts together and how a decoder can recover the original order without storing the sorted rotations.
 
 ## Scientific Data Compression
 
-* :scroll: [Fast Error-bounded Lossy HPC Data Compression with SZ](fast_error_bounded_Lossy_hpc_data_compression_with_sz.pdf)
-
-  > This is the first version of SZ. In this paper, SZ is introduced to achieve data reduction using regression-based data point prediction.
-
-* :scroll: [Significantly Improving Lossy Compression for Scientific Data Sets Based on Multidimensional Prediction and Error-Controlled Quantization](Significantly_Improving_Lossy_Compression_for_Scientific_Data_Sets_Based_on_Multidimensional_Prediction_and_Error-Controlled_Quantization.pdf)
-
-  > This work is known as SZ-1.4. In this work, SZ employs multi-dimensional data prediction so that data with dimension larger than 1 is no longer linearized into single dimension before compression. In this way, more data locality is preserved thus compression ratio is improved.
-
+* [:scroll:](fast_error_bounded_Lossy_hpc_data_compression_with_sz.pdf) [Fast Error-bounded Lossy HPC Data Compression with SZ](https://web.archive.org/web/20170510185227id_/http://www.mcs.anl.gov/papers/P5437-1115.pdf) - Sheng Di and Franck Cappello (2016). This is the first version of SZ. In this paper, SZ is introduced to achieve data reduction using curve-fitting-based data point prediction.
+* [:scroll:](Significantly_Improving_Lossy_Compression_for_Scientific_Data_Sets_Based_on_Multidimensional_Prediction_and_Error-Controlled_Quantization.pdf) [Significantly Improving Lossy Compression for Scientific Data Sets Based on Multidimensional Prediction and Error-Controlled Quantization](https://arxiv.org/pdf/1706.03791) - Dingwen Tao, Sheng Di, Zizhong Chen and Franck Cappello (2017). This work is known as SZ-1.4. In this work, SZ employs multi-dimensional data prediction so that data with dimension larger than 1 is no longer linearized into single dimension before compression. In this way, more data locality is preserved thus compression ratio is improved.
 * :scroll: [Error-Controlled Lossy Compression Optimized for High Compression Ratios of Scientific Datasets](Error-Controlled_Lossy_Compression_Optimized_for_High_Compression_Ratios_of_Scientific_Datasets.pdf)
 
   > This work is known as SZ-2.0. In this work, authors proposed an online selection tool between 2 predictors, the mean-integrated Lorenzo predictor and linear regression-based predictor. Users can choose the predictor that yields larger compression ratio with higher prediction accuracy.
 
-* :scroll: [Fixed-Rate Compressed Floating-Point Arrays](fixed-rate_compressed_floating_point_arrays.pdf)
-* :scroll: [FPC: A High-Speed Compressor for Double-Precision Floating-Point Data](fpc_a_high_speed_compressor_for_double_precision_floating_point_data.pdf)
+* [:scroll:](fixed-rate_compressed_floating_point_arrays.pdf) [Fixed-Rate Compressed Floating-Point Arrays](https://www.osti.gov/servlets/purl/1228014) - Peter Lindstrom (2014). Proposes storing floating-point arrays as small blocks that each take exactly the number of bits the user chooses, so blocks can be read and written individually. Caching hides much of the decompression cost, and the author reports fitting it into existing simulation and analysis codes with very little programming work.
+* [:scroll:](fpc_a_high_speed_compressor_for_double_precision_floating_point_data.pdf) [FPC: A High-Speed Compressor for Double-Precision Floating-Point Data](https://userweb.cs.txstate.edu/~burtscher/papers/tc09.pdf) - Martin Burtscher and Paruj Ratanaworabhan (2009). Presents a lossless compressor for streams of double-precision numbers that predicts each value two ways and stores only how the better guess differs from the actual value. It targets high-performance computing, where compression is worth using only if it does not slow the movement of data.
