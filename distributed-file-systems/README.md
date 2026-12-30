@@ -1,9 +1,12 @@
 # Distributed File Systems
 
 * [Sun NFS](http://www.cs.ucf.edu/~eurip/papers/sandbergnfs.pdf)
-* [Google (GFS)](https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf)
-* [Hadoop (HDFS)](https://msstconference.org/MSST-history/2010/Papers/MSST/Shvachko.pdf)
-* [Ceph](https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf)
-* [Coda](https://www.linuxjournal.com/article/2390)
-* [Frangipani](https://doi.org/10.1145/268998.266694)
-* [Actor Formalism](http://worrydream.com/refs/Hewitt-ActorModel.pdf)
+* [The Google File System](https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf) - Sanjay Ghemawat, Howard Gobioff and Shun-Tak Leung (2003). Presents the Google File System, built from inexpensive commodity machines on the assumption that component failures are routine and that very large files are mostly appended to. A single master handles file system control while data moves directly between clients and storage servers.
+* [The Hadoop Distributed File System](https://msstconference.org/MSST-history/2010/Papers/MSST/Shvachko.pdf) - Konstantin Shvachko, Hairong Kuang, Sanjay Radia and Robert Chansler (2010). Describes the architecture of HDFS, the file system of Hadoop, which separates metadata, held by one server, from file data and replicates file blocks across the machines that also run computations. It reports on Yahoo!'s experience operating it at large scale.
+* [Ceph: A Scalable, High-Performance Distributed File System](https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf) - Sage A. Weil, Scott A. Brandt, Ethan L. Miller, Darrell D. E. Long and Carlos Maltzahn (2006). Introduces Ceph, which replaces file allocation tables with a function that computes where data lives, so metadata and data handling can scale separately. Storage devices handle replication and failure recovery themselves, and the metadata servers repartition the directory tree as workloads change.
+* [Frangipani: A Scalable Distributed File System](https://doi.org/10.1145/268998.266694) - Chandramohan A. Thekkath, Timothy Mann and Edward K. Lee (1997). Presents a scalable file system built in two layers: identical file servers that all use one virtual disk from the Petal storage system and coordinate through locks. The authors argue this simple structure makes recovery, growth and administration easier.
+* [A Universal Modular ACTOR Formalism for Artificial Intelligence](http://worrydream.com/refs/Hewitt-ActorModel.pdf) - Carl Hewitt, Peter Bishop and Richard Steiger (1973). Proposes the actor as the single building block of an architecture for artificial intelligence, with data structures, functions and processes all expressed as objects that receive messages. The authors argue that this unifies control flow with data flow and eases reasoning about program behavior.
+
+## Related
+
+* [Coda](https://www.linuxjournal.com/article/2390) - A 1998 Linux Journal article by Peter J. Braam introducing the Coda distributed file system from Carnegie Mellon, including its support for disconnected operation and replicated servers.
