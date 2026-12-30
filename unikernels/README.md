@@ -14,7 +14,7 @@
 
 * [Exokernel: An operating system architecture for application-level resource management](http://pages.cs.wisc.edu/~remzi/Classes/736/Spring2014/Papers/exo-sosp95.pdf)
 * [Exterminate all operating system abstractions](http://studies.ac.upc.es/doctorat/ENGRAP/hotos-jeremiad.pdf)
-* [The Clive Operating System](http://github.com/fjballest/docs/blob/master/clivesys.pdf)
+* [The Clive Operating System](https://raw.githubusercontent.com/fjballest/docs/master/clivesys.pdf)
 * [The Multikernel: A new OS architecture for scalable multicore systems](https://barrelfish.org/publications/barrelfish_sosp09.pdf)
 * [IX: A Protected Dataplane Operating System for High Throughput and Low Latency](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-belay.pdf)
 * [The IX Operating System: Combining Low Latency, High Throughput, and Efficiency in a Protected Dataplane](https://infoscience.epfl.ch/record/223617/files/tocs16-ix.pdf)
