@@ -47,6 +47,7 @@ jobs:
           python3 scripts/test_changed_markdown_links.py
           python3 scripts/test_check_pdf_links.py
           python3 scripts/test_check_lychee_report.py
+          python3 scripts/test_lint_readmes.py
 
       - name: Select new and modified Markdown link targets
         id: targets

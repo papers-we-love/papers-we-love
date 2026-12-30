@@ -248,3 +248,22 @@ python3 scripts/check_lychee_report.py --input /tmp/pwl-lychee.json \
 
 Lychee exits with status 2 when a link fails; that is expected, and the
 classifier's exit status is the verdict.
+
+## README format check
+
+`lint_readmes.py` checks topic READMEs against
+[the format](../.github/README_FORMAT.md). It reads only the repository: no
+network.
+
+```bash
+python3 scripts/lint_readmes.py                    # every topic README
+python3 scripts/lint_readmes.py --summary          # counts by finding code
+python3 scripts/lint_readmes.py datastores/README.md
+```
+
+Each finding is printed as `path:line: code message`, and the exit status is 1
+when there are any. Findings about the directory itself, such as a PDF with no
+entry or a subdirectory that is not listed, are reported on line 1. With no
+files named, a topic directory that has no README is reported too.
+
+Run `python3 scripts/test_lint_readmes.py` after changing it.
