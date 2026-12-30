@@ -49,6 +49,7 @@ jobs:
           python3 scripts/test_check_lychee_report.py
           python3 scripts/test_lint_readmes.py
           python3 scripts/test_format_readmes.py
+          python3 scripts/test_readme_entries.py
 
       - name: Select new and modified Markdown link targets
         id: targets

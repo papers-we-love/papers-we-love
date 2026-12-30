@@ -289,3 +289,62 @@ source URLs are not its job: run the linter afterwards to see what is left.
 Run `python3 scripts/test_format_readmes.py` after changing it. Those tests
 also format every README in the repository in memory and check that nothing
 is lost and that a second run changes nothing.
+
+### Filling in entries
+
+`readme_entries.py` is for the part the formatter cannot do: authors, years,
+descriptions and source URLs. It moves a README's entries to JSON, where they
+are filled in, and writes the complete ones back in the format.
+
+```bash
+python3 scripts/readme_entries.py extract datastores/README.md --output entries.json
+# fill in the null fields in entries.json
+python3 scripts/readme_entries.py apply datastores/README.md entries.json
+```
+
+`extract` reads what it can from each line, such as a year in the title or
+`by Authors (Year)`, and leaves the rest `null`. Text it could not place is in
+`text`, and nested bullets under an entry are in `notes`. It also lists bullets
+that are not entries (`unparsed`) and PDFs with no entry (`unlisted_pdfs`).
+
+`extract` can also fill authors and years from two metadata sources:
+
+```bash
+python3 scripts/readme_entries.py extract datastores/README.md --output entries.json \
+    --seed-json ../papers-we-love.github.io/data/json/papers --seed-db nautilus.db
+```
+
+- `--seed-json` is the `data/json/papers` directory of the website repository
+  (branch `middleman`). It is tried first.
+- `--seed-db` is `nautilus.db` in this repository, a 2018 snapshot. It fills
+  what the first source lacks.
+
+A record is matched by title, then URL, then stored file name. Values already
+in the README are kept. Each seeded record gains three fields:
+
+- `seeded` says which source each filled field came from.
+- `conflicts` lists where the README or the sources disagree. Check these
+  against the paper before relying on the value.
+- `reference` holds the source's abstract and summary, to write a description
+  from. Do not copy them into a README.
+
+The website lists authors alphabetically, so its author list is used only for
+a single author, or when `nautilus.db` names the same people and so supplies
+the order. Otherwise `authors` stays `null` and `conflicts` says the order is
+unknown.
+
+`apply` rewrites an entry only when its record is complete, and leaves the
+others as they are, so a file can be done in several passes. It refuses a
+record, reports it, and exits 1 if the record would:
+
+- drop a link that was in the entry or its notes, or add one that was not;
+- change an external URL, or change or remove a stored file's link;
+- name a stored file that does not exist;
+- have a year outside 1800 to this year, more than five authors, or a
+  description that is not one line ending with a full stop.
+
+Setting `"kind": "related"` on a record moves that entry to `## Related`,
+where authors and year are not needed. The field list is in the script's
+docstring.
+
+Run `python3 scripts/test_readme_entries.py` after changing it.
