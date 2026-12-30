@@ -198,7 +198,7 @@ def _problem(record: Dict, baseline: Optional[Dict], file_exists: Callable[[str]
     source = "\n".join([baseline["original"]] + baseline["notes"])
     # A URL written out in a note, not as a Markdown link, is a link of the entry too.
     before = set(_ANY_TARGET.findall(source)) \
-        | {bare.rstrip(".,;:!?") for bare in _BARE_URL.findall(source)}
+        | {bare.rstrip(".,;:!?*_") for bare in _BARE_URL.findall(source)}
     after = set(_ANY_TARGET.findall(_render(record)))
     allowed_new = {url if not baseline["url"] else None, hosted if not baseline["hosted"] else None}
     # A link to this repository's own copy may give way to the stored file it names.
