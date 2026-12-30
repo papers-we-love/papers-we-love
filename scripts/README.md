@@ -267,3 +267,25 @@ entry or a subdirectory that is not listed, are reported on line 1. With no
 files named, a topic directory that has no README is reported too.
 
 Run `python3 scripts/test_lint_readmes.py` after changing it.
+
+### Formatter
+
+`format_readmes.py` applies the mechanical parts of the format in place:
+heading levels and spacing, bullet markers, blank lines, whitespace, and
+entries wrapped over several lines. It also turns a bare `:scroll:` into a link
+to the stored PDF when exactly one unlisted PDF in the directory has the
+entry's title as its name.
+
+```bash
+python3 scripts/format_readmes.py                  # every topic README
+python3 scripts/format_readmes.py --check          # write nothing; exit 1 if any would change
+python3 scripts/format_readmes.py datastores/README.md
+```
+
+It removes no word or link and adds none, except a title taken from the
+directory name when a README has no title. Authors, years, descriptions and
+source URLs are not its job: run the linter afterwards to see what is left.
+
+Run `python3 scripts/test_format_readmes.py` after changing it. Those tests
+also format every README in the repository in memory and check that nothing
+is lost and that a second run changes nothing.
