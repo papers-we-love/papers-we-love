@@ -2,79 +2,24 @@
 
 ## External Papers
 
-* [Top 10 algorithms in data mining](https://www.researchgate.net/publication/29467751_Top_10_algorithms_in_data_mining)
-
-  While it is difficult to identify the top 10, this paper contains 10 very important data mining/machine learning algorithms
-
-* [A Few Useful Things to Know about Machine Learning](http://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf)
-
-  Just like the title says, it contains many useful tips and gotchas for machine learning
-* [Random Forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf)
-
-  The initial paper on random forests
-* [Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data](https://repository.upenn.edu/server/api/core/bitstreams/4905e2c0-e9d5-4961-804b-973de8bdfc7c/content)
-
-  The paper introducing conditional random fields as a framework for building probabilistic models.
-* [Support-Vector Networks](http://rd.springer.com/content/pdf/10.1007%2FBF00994018.pdf)
-
-  The initial paper on support-vector networks for classification.
-
-* [The Fast Johnson-Lindenstrauss Transforms](https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf)
-
-    The Johnson-Lindenstrauss transform (JLT) prescribes that there exists a matrix of size `k x d`, where `k = O(1/eps^2 log d)` such that with high probability, a matrix A drawn from this distribution preserves pairwise distances up to epsilon (e.g. `(1-eps) * ||x-y|| < ||Ax - Ay|| < (1+eps) ||x-y||`). This paper was the first paper to show that you can actually compute the JLT in less that `O(kd)` operations (e.g. you don't need to do the full matrix multiplication). They used their faster algorithm to construct one of the fastest known approximate nearest neighbor algorithms.
-
-    *Ailon, Nir, and Bernard Chazelle. "The fast Johnson-Lindenstrauss transform and approximate nearest neighbors." SIAM Journal on Computing 39.1 (2009): 302-322. Available: https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf*
-
-* [Applications of Machine Learning to Location Data](https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf)
-
-  Using machine learning to design and analyze novel algorithms that leverage location data.
-
-* ["Why Should I Trust You?" Explaining the Predictions of Any Classifier](http://www.kdd.org/kdd2016/papers/files/rfp0573-ribeiroA.pdf)
-
-  This paper introduces an explanation technique for any classifier in a interpretable manner.
-
-* [Multiple Narrative Disentanglement: Unraveling *Inﬁnite Jest*](http://aclanthology.org/N12-1001.pdf)
-
-  Uses an unsupervised approach to natural language processing that classifies narrators in David Foster Wallace's 1,000-page novel.
-
-* [ImageNet Classification with Deep Convolutional Neural Networks](http://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks.pdf)
-
-  This paper introduces AlexNet, a neural network architecture which dramatically improved over the state-of-the-art in image classification algorithms and is widely regarded as a breakthrough moment for deep learning.
-
-* [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/pdf/2312.00752.pdf) by Albert Gu and Tri Dao
-
-  This paper introduces Mamba, a state-space model with linear-time sequence processing that rivals Transformer performance while enabling extremely long context windows with lower compute — challenging the dominance of attention-based architectures for sequence modeling.
-
-* [Interpretable machine learning: definitions, methods, and applications](https://arxiv.org/pdf/1901.04592.pdf)
-
-  This paper introduces the foundations of the rapidly emerging field of interpretable machine learning.
-
-* [Distilling the Knowledge in a Neural Network](https://arxiv.org/pdf/1503.02531.pdf)
-
-  This seminal paper introduces a method to distill information from an ensemble of neural networks into a single model.
-
-* [Truncation of Wavelet Matrices: Edge Effects and the Reduction of Topological Control](https://doi.org/10.1016/0024-3795%2894%2900039-5) by Freedman
-
-  In this paper by Michael Hartley Freedman, he applies Robion Kirby “torus trick”, via wavelets, to the problem of compression.
+* [Top 10 algorithms in data mining](https://www.cs.umd.edu/~samir/498/10Algorithms-08.pdf) - Xindong Wu et al. (2007). While it is difficult to identify the top 10, this paper contains 10 very important data mining/machine learning algorithms.
+* [A Few Useful Things to Know About Machine Learning](http://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf) - Pedro Domingos (2012). Just like the title says, it contains many useful tips and gotchas for machine learning.
+* [Random Forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf) - Leo Breiman (2001). The initial paper on random forests.
+* [Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data](https://repository.upenn.edu/server/api/core/bitstreams/4905e2c0-e9d5-4961-804b-973de8bdfc7c/content) - John Lafferty, Andrew McCallum and Fernando Pereira (2001). The paper introducing conditional random fields as a framework for building probabilistic models.
+* [Support-Vector Networks](http://rd.springer.com/content/pdf/10.1007%2FBF00994018.pdf) - Corinna Cortes and Vladimir Vapnik (1995). The initial paper on support-vector networks for classification.
+* [The Fast Johnson–Lindenstrauss Transform and Approximate Nearest Neighbors](https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf) - Nir Ailon and Bernard Chazelle (2009). The Johnson-Lindenstrauss transform (JLT) prescribes that there exists a matrix of size k x d, where k = O(1/eps^2 log n) such that with high probability, a matrix A drawn from this distribution preserves pairwise distances up to epsilon (e.g. (1-eps) * ||x-y|| < ||Ax - Ay|| < (1+eps) ||x-y||). This paper was the first paper to show that you can actually compute the JLT in less than O(kd) operations (e.g. you don't need to do the full matrix multiplication). They used their faster algorithm to construct one of the fastest known approximate nearest neighbor algorithms.
+* [Applications of Machine Learning to Location Data](https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf) - Berk Kapicioglu (2013). Using machine learning to design and analyze novel algorithms that leverage location data.
+* ["Why Should I Trust You?" Explaining the Predictions of Any Classifier](http://www.kdd.org/kdd2016/papers/files/rfp0573-ribeiroA.pdf) - Marco Tulio Ribeiro, Sameer Singh and Carlos Guestrin (2016). This paper introduces an explanation technique for any classifier in an interpretable manner.
+* [Multiple Narrative Disentanglement: Unraveling *Infinite Jest*](http://aclanthology.org/N12-1001.pdf) - Byron C. Wallace (2012). Uses an unsupervised approach to natural language processing that classifies passages by narrative thread in David Foster Wallace's 1,000-page novel.
+* [ImageNet Classification with Deep Convolutional Neural Networks](http://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks.pdf) - Alex Krizhevsky, Ilya Sutskever and Geoffrey E. Hinton (2012). This paper introduces AlexNet, a neural network architecture which dramatically improved over the state-of-the-art in image classification algorithms and is widely regarded as a breakthrough moment for deep learning.
+* [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/pdf/2312.00752.pdf) - Albert Gu and Tri Dao (2023). This paper introduces Mamba, a state-space model with linear-time sequence processing that rivals Transformer performance while enabling extremely long context windows with lower compute — challenging the dominance of attention-based architectures for sequence modeling.
+* [Interpretable machine learning: definitions, methods, and applications](https://arxiv.org/pdf/1901.04592.pdf) - W. James Murdoch, Chandan Singh, Karl Kumbier, Reza Abbasi-Asl and Bin Yu (2019). This paper introduces the foundations of the rapidly emerging field of interpretable machine learning.
+* [Distilling the Knowledge in a Neural Network](https://arxiv.org/pdf/1503.02531.pdf) - Geoffrey Hinton, Oriol Vinyals and Jeff Dean (2015). This seminal paper introduces a method to distill information from an ensemble of neural networks into a single model.
+* [Truncation of Wavelet Matrices: Edge Effects and the Reduction of Topological Control](https://doi.org/10.1016/0024-3795%2894%2900039-5) - Michael H. Freedman and William H. Press (1996). Michael Hartley Freedman and William H. Press trace edge effects in signal processing to a mismatch between the shape of the data and the circle or torus built into a wavelet transform. They prove that such a transform can be truncated to one suited to an interval or a product of intervals, and work out the details for the discrete Daubechies transform.
 
 ## Hosted Papers
 
-* :scroll: **[A Sparse Johnson-Lindenstrauss Transform](dimensionality_reduction/a-sparse-johnson-lindenstrauss-transform.pdf)**
-
-    The JLT is still computationally expensive for a lot of applications and one goal would be to minimize the overall operations needed to do the aforementioned matrix multiplication. This paper showed that a goal of a `O(k log d)` algorithm (e.g. `(log(d))^2)` may be attainable by showing that very sparse, structured random matrices could provide the *JL* guarantee on pairwise distances.
-
-    *Dasgupta, Anirban, Ravi Kumar, and Tamás Sarlós. "A sparse johnson: Lindenstrauss transform." Proceedings of the forty-second ACM symposium on Theory of computing. ACM, 2010. Available: [arXiv/cs/1004:4240](https://arxiv.org/abs/1004.4240)*
-
-* :scroll: **[Towards a unified theory of sparse dimensionality reduction in Euclidean space](dimensionality_reduction/toward-a-unified-theory-of-sparse-dimensionality-reduction-in-euclidean-space.pdf)**
-
-    This paper attempts to layout the generic mathematical framework (in terms of convex analysis and functional analysis) for sparse dimensionality reduction. The first author is a Fields Medalist who is interested in taking techniques for Banach Spaces and applying them to this problem. This paper is a very technical paper that attempts to answer the question, "when does a sparse embedding exist deterministically?" (e.g. doesn't require drawing random matrices).
-
-    *Bourgain, Jean, and Jelani Nelson. "Toward a unified theory of sparse dimensionality reduction in euclidean space." arXiv preprint arXiv:1311.2542; Accepted in an AMS Journal but unpublished at the moment  (2013). Available: https://arxiv.org/abs/1311.2542*
-
-* :scroll: **[Understanding Deep Convolutional Networks](Understanding-Deep-Convolutional-Networks.pdf)** by Mallat
-
-  Stéphane Mallat proposes a model by which renormalisation can identify self-similar structures in deep networks.  [This video of Curt MacMullen discussing renormalization](https://www.youtube.com/watch?v=_qjPFF5Gv1I) can help with more context.
-
-* :scroll: **[General self-similarity: an overview](General-self-similarity--an-overview.pdf)** by Leinster
-
-  Dr. Leinster's paper provides a concise, straightforward, picture of self-similarity, and its role in renormalization.
+* [:scroll:](dimensionality_reduction/a-sparse-johnson-lindenstrauss-transform.pdf) [A Sparse Johnson–Lindenstrauss Transform](https://arxiv.org/pdf/1004.4240) - Anirban Dasgupta, Ravi Kumar and Tamás Sarlós (2010). The JLT is still computationally expensive for a lot of applications and one goal would be to minimize the overall operations needed to do the projection's matrix multiplication. This paper showed that very sparse, structured random matrices could provide the JL guarantee on pairwise distances.
+* [:scroll:](dimensionality_reduction/toward-a-unified-theory-of-sparse-dimensionality-reduction-in-euclidean-space.pdf) [Toward a Unified Theory of Sparse Dimensionality Reduction in Euclidean Space](https://arxiv.org/pdf/1311.2542) - Jean Bourgain, Sjoerd Dirksen and Jelani Nelson (2013). This paper attempts to lay out the generic mathematical framework (in terms of convex analysis and functional analysis) for sparse dimensionality reduction. The first author is a Fields Medalist who is interested in taking techniques for Banach Spaces and applying them to this problem. This paper is a very technical paper that asks how sparse a random embedding can be, and how many dimensions it needs, given the geometry of the points being embedded.
+* [:scroll:](Understanding-Deep-Convolutional-Networks.pdf) [Understanding Deep Convolutional Networks](https://arxiv.org/pdf/1601.04920) - Stéphane Mallat (2016). Proposes a mathematical framework for how deep convolutional networks contract their input while keeping classes separate, using wavelets, scattering transforms and groups of local symmetries. It notes similarities with the treatment of symmetries in particle and statistical physics. ([Video on renormalization](https://www.youtube.com/watch?v=_qjPFF5Gv1I))
+* [:scroll:](General-self-similarity--an-overview.pdf) [General self-similarity: an overview](https://arxiv.org/pdf/math/0411343) - Tom Leinster (2004). Dr. Leinster's paper provides a concise, straightforward picture of self-similarity, describing a space by equations that say how it is glued together from copies of itself and other spaces.
