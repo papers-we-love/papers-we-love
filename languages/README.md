@@ -4,4 +4,17 @@ Programming language theory (PLT) is a branch of computer science that deals wit
 
 ## Included Papers
 
-* :scroll: [On the Expressive Power of Programming Languages](scp91-felleisen.ps.gz) [sciencedirect](https://www.sciencedirect.com/science/article/pii/016764239190036W)(Matthias Felleisen): "The literature on programming languages contains an abundance of informal claims on the relative expressive power of programming languages, but there is no framework for formalizing such statements nor for deriving interesting consequences. As a first step in this direction, we develop a formal notion of expressiveness and investigate its properties. To demonstrate the theory's closeness to published intuitions on expressiveness, we analyze the expressive power of several extensions of functional languages. Based on these results, we believe that our system correctly captures many of the informal ideas on expressiveness, and that it constitutes a good basis for further research in this direction. " (abstract)
+* [:scroll:](scp91-felleisen.ps.gz) [On the Expressive Power of Programming Languages](https://www2.ccs.neu.edu/racket/pubs/scp91-felleisen.pdf) - Matthias Felleisen (1990). Argues that claims that one programming language is more expressive than another need a precise footing, and proposes one that asks whether a construct can be translated into the rest of the language without globally reorganizing the programs that use it. Applied to extensions of a simple functional language, the resulting criteria come close to intuitions found in the literature, though the paper calls the framework only a first step.
+
+## Subtopics
+
+* [C](C/)
+* [C++](C++/)
+* [Clojure](clojure/)
+* [Domain Specific Languages](domain-specific-languages/)
+* [Erlang](erlang/)
+* [Go](Go/)
+* [Haskell](haskell/)
+* [Java](Java/)
+* [Ruby](Ruby/)
+* [Smalltalk](smalltalk/)
