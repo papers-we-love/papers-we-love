@@ -48,8 +48,6 @@ We're looking for pull requests related to papers we should add, better organiza
 * [The Morning Paper](https://blog.acolyer.org/)
 * [y-archive](http://yarchive.net/comp/index.html)
 
-Please check out our [wiki-page](https://github.com/papers-we-love/papers-we-love/wiki/Other-Good-Sources-of-Reading-Material) for links to blogs, books, exchanges that are worth a good read.
-
 ### How To Read a Paper
 
 Reading a paper is not the same as reading a blogpost or a novel. Here are a few handy resources to help you get started.
@@ -81,6 +79,8 @@ See [README.md](./scripts/README.md) for more options.
 
 Please take a look at our [CONTRIBUTING.md](https://github.com/papers-we-love/papers-we-love/blob/main/.github/CONTRIBUTING.md) file.
 
+AI-assisted contributions are welcome and are held to the same standard. If you use an AI tool or coding agent, make sure its work follows [AGENTS.md](https://github.com/papers-we-love/papers-we-love/blob/main/AGENTS.md) and the contributing guide, and check the result yourself before opening a pull request.
+
 ## Copyright
 
-The name "Papers We Love" and the logos for the organization are copyrighted, and under the ownership of Papers We Love Ltd, all rights reserved. When starting a chapter, please review [our guidelines](https://github.com/papers-we-love/papers-we-love/wiki/Creating-a-PWL-chapter) and ask us about using the logo.
+The name "Papers We Love" and the logos for the organization are copyrighted, and under the ownership of Papers We Love Ltd, all rights reserved. When starting a chapter, please ask us on [Discord](https://discord.gg/Tu2VynkRWV) about using the name and logo.
