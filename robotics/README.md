@@ -1,21 +1,12 @@
-Robotics
-====
+# Robotics
 
-[Adaptive Road Following using Self-Supervised Learning and Reverse Optical Flow](http://www.roboticsproceedings.org/rss01/p36.pdf)
-
-[DP-SLAM: Fast, Robust Simultaneous Localization and Mapping Without Predetermined Landmarks](https://www.ijcai.org/proceedings/2003/0162.pdf)
-
-[The Dynamic Window Approach to Collision Avoidance](https://www.ri.cmu.edu/pub_files/pub1/fox_dieter_1997_1/fox_dieter_1997_1.pdf)
-
-[Online Trajectory Generation: Basic Concepts for Instantaneous Reactions to Unforeseen Events](http://ieeexplore.ieee.org/xpl/freeabs_all.jsp?arnumber=5350749)
-
-[Probabilistic Roadmaps for Path Planning in High-Dimensional Configuration Spaces](https://www.cs.cmu.edu/~./motionplanning/papers/sbp_papers/PRM/prmbasic_01.pdf)
-
-[Rapidly-Exploring Random Trees: A New Tool for Path Planning](http://msl.cs.uiuc.edu/~lavalle/papers/Lav98c.pdf)
-
-[RGB-D Mapping: Using Depth Cameras for Dense 3D Modeling of Indoor Environments](https://www.cs.princeton.edu/courses/archive/fall14/cos526/papers/henry10.pdf)
-
-
+* [Adaptive Road Following using Self-Supervised Learning and Reverse Optical Flow](http://www.roboticsproceedings.org/rss01/p36.pdf)
+* [DP-SLAM: Fast, Robust Simultaneous Localization and Mapping Without Predetermined Landmarks](https://www.ijcai.org/proceedings/2003/0162.pdf)
+* [The Dynamic Window Approach to Collision Avoidance](https://www.ri.cmu.edu/pub_files/pub1/fox_dieter_1997_1/fox_dieter_1997_1.pdf)
+* [Online Trajectory Generation: Basic Concepts for Instantaneous Reactions to Unforeseen Events](http://ieeexplore.ieee.org/xpl/freeabs_all.jsp?arnumber=5350749)
+* [Probabilistic Roadmaps for Path Planning in High-Dimensional Configuration Spaces](https://www.cs.cmu.edu/~./motionplanning/papers/sbp_papers/PRM/prmbasic_01.pdf)
+* [Rapidly-Exploring Random Trees: A New Tool for Path Planning](http://msl.cs.uiuc.edu/~lavalle/papers/Lav98c.pdf)
+* [RGB-D Mapping: Using Depth Cameras for Dense 3D Modeling of Indoor Environments](https://www.cs.princeton.edu/courses/archive/fall14/cos526/papers/henry10.pdf)
 
 Reasoning for the new papers:
 

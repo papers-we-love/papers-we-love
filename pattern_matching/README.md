@@ -1,6 +1,6 @@
 # Pattern Matching
 
-[Pattern matching algorithms](https://en.wikipedia.org/wiki/Pattern_matching) extend beyond strings, to include trees and other data structures. 
+* [Pattern matching algorithms](https://en.wikipedia.org/wiki/Pattern_matching) extend beyond strings, to include trees and other data structures.
 
 🧭 Part of the pattern-matching group, in PWL
 

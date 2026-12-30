@@ -1,6 +1,5 @@
 # Machine Learning
 
-
 ## External Papers
 
 * [Top 10 algorithms in data mining](https://www.researchgate.net/publication/29467751_Top_10_algorithms_in_data_mining)
@@ -26,13 +25,13 @@
 
     *Ailon, Nir, and Bernard Chazelle. "The fast Johnson-Lindenstrauss transform and approximate nearest neighbors." SIAM Journal on Computing 39.1 (2009): 302-322. Available: https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf*
 
-* [Applications of Machine Learning to Location Data](https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf) 
+* [Applications of Machine Learning to Location Data](https://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf)
 
   Using machine learning to design and analyze novel algorithms that leverage location data.
 
 * ["Why Should I Trust You?" Explaining the Predictions of Any Classifier](http://www.kdd.org/kdd2016/papers/files/rfp0573-ribeiroA.pdf)
 
-  This paper introduces an explanation technique for any classifier in a interpretable manner. 
+  This paper introduces an explanation technique for any classifier in a interpretable manner.
 
 * [Multiple Narrative Disentanglement: Unraveling *Inﬁnite Jest*](http://aclanthology.org/N12-1001.pdf)
 
@@ -58,7 +57,6 @@
 
   In this paper by Michael Hartley Freedman, he applies Robion Kirby “torus trick”, via wavelets, to the problem of compression.
 
-
 ## Hosted Papers
 
 * :scroll: **[A Sparse Johnson-Lindenstrauss Transform](dimensionality_reduction/a-sparse-johnson-lindenstrauss-transform.pdf)**
@@ -73,11 +71,10 @@
 
     *Bourgain, Jean, and Jelani Nelson. "Toward a unified theory of sparse dimensionality reduction in euclidean space." arXiv preprint arXiv:1311.2542; Accepted in an AMS Journal but unpublished at the moment  (2013). Available: https://arxiv.org/abs/1311.2542*
 
-
 * :scroll: **[Understanding Deep Convolutional Networks](Understanding-Deep-Convolutional-Networks.pdf)** by Mallat
 
-  Stéphane Mallat proposes a model by which renormalisation can identify self-similar structures in deep networks.  [This video of Curt MacMullen discussing renormalization](https://www.youtube.com/watch?v=_qjPFF5Gv1I) can help with more context. 
-  
+  Stéphane Mallat proposes a model by which renormalisation can identify self-similar structures in deep networks.  [This video of Curt MacMullen discussing renormalization](https://www.youtube.com/watch?v=_qjPFF5Gv1I) can help with more context.
+
 * :scroll: **[General self-similarity: an overview](General-self-similarity--an-overview.pdf)** by Leinster
 
   Dr. Leinster's paper provides a concise, straightforward, picture of self-similarity, and its role in renormalization.

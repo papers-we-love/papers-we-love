@@ -1,4 +1,4 @@
-## Logic and Programming
+# Logic and Programming
 
 * :scroll: [Representing Game Dialogue as Expressions in First-Order Logic](representing-game-dialogue-as-expressions-in-first-order-logic.pdf)
 * :scroll: [The Event Calculus as a Linear Logic Program](event-calculus.txt)
