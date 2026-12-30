@@ -1,6 +1,6 @@
 # Erlang
 
-* [Making reliable distributed systems in the presence of software errors](https://erlang.org/download/armstrong_thesis_2003.pdf) PhD thesis of Joe Armstrong, Erlang’s co-inventor, describing the origins of Erlang.
-* [A History of Erlang](https://www.labouseur.com/courses/erlang/history-of-erlang-armstrong.pdf) by Joe Armstrong
-* [Characterizing the Scalability of Erlang VM on Many-core Processors](http://www.diva-portal.org/smash/get/diva2:392243/FULLTEXT01.pdfOn) by Jianrong Zhang
-* [On the Scalability of the Erlang Term Storage](http://winsh.me/papers/erlang_workshop_2013.pdf) by David Klaftenegger, Konstantinos Sagonas, Kjell Winblad
+* [Making reliable distributed systems in the presence of software errors](https://erlang.org/download/armstrong_thesis_2003.pdf) - Joe Armstrong (2003). PhD thesis of Joe Armstrong, Erlang’s co-inventor, describing the origins of Erlang.
+* [A History of Erlang](https://www.labouseur.com/courses/erlang/history-of-erlang-armstrong.pdf) - Joe Armstrong (2007). Armstrong recounts how Erlang was developed at Ericsson for concurrent programs that run without stopping. The account draws on personal recollections, discussions with colleagues, old manuals and Usenet postings.
+* [Characterizing the Scalability of Erlang VM on Many-core Processors](https://kth.diva-portal.org/smash/get/diva2:392243/FULLTEXT01.pdf) - Jianrong Zhang (2011). A master's thesis that studies how the Erlang virtual machine scales on a 64-core TILEPro64 processor. It reports good scalability on most benchmarks and identifies lock contention as a major bottleneck.
+* [On the Scalability of the Erlang Term Storage](http://winsh.me/papers/erlang_workshop_2013.pdf) - David Klaftenegger, Konstantinos Sagonas and Kjell Winblad (2013). Explains how Erlang Term Storage, Erlang's shared in-memory tables, is implemented and measures how it scales across Erlang/OTP releases. Hash-based tables scale quite well with write concurrency enabled, while ordered_set tables do not under mixed workloads; the authors propose a patch and alternative data structures.

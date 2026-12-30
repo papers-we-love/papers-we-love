@@ -1,4 +1,4 @@
 # Macros
 
-* [D-Expressions: Lisp Power, Dylan Style](https://people.csail.mit.edu/jrb/Projects/dexprs.pdf)
-* [Fortifying Macros](http://www.ccs.neu.edu/racket/pubs/icfp10-cf.pdf)
+* [D-Expressions: Lisp Power, Dylan Style](https://people.csail.mit.edu/jrb/Projects/dexprs.pdf) - Jonathan Bachrach and Keith Playford (1999). Describes a macro system and syntax manipulation toolkit for Dylan that aims to give a language with a conventional algebraic syntax the power and simplicity of Lisp macros. It introduces d-expressions for representing, matching and constructing code, and proposes a procedural macro extension to Dylan's rule-based macros.
+* [Fortifying Macros](http://www.ccs.neu.edu/racket/pubs/icfp10-cf.pdf) - Ryan Culpepper and Matthias Felleisen (2010). Presents syntax-parse, a Racket system for writing macros in which programmers describe the allowed syntax with reusable syntax classes and side conditions. The system uses those descriptions both to check macro uses and to report errors in terms the macro's user can understand, without hand-written checking code.

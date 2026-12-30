@@ -1,5 +1,5 @@
 # Search Engines Original Papers
 
-* [Google](https://research.google.com/pubs/archive/334.pdf)
-* [Bing](https://arxiv.org/pdf/1802.04914.pdf)
-* [Yahoo](https://www.kdd.org/kdd2016/papers/files/adf0361-yinA.pdf)
+* [The Anatomy of a Large-Scale Hypertextual Web Search Engine](https://research.google.com/pubs/archive/334.pdf) - Sergey Brin and Lawrence Page (1998). Presents Google, a prototype large-scale web search engine that uses the link structure and anchor text of hypertext to rank results. It gives a detailed account of how such an engine can be built to crawl and index the web.
+* [Web-Scale Responsive Visual Search at Bing](https://arxiv.org/pdf/1802.04914.pdf) - Houdong Hu et al. (2018). Describes the visual search system deployed in Microsoft Bing, which indexes tens of billions of images. It explains how cascaded ranking over deep learning features on a distributed platform addresses relevance, latency and storage.
+* [Ranking Relevance in Yahoo Search](https://www.kdd.org/kdd2016/papers/files/adf0361-yinA.pdf) - Dawei Yin et al. (2016). Gives an overview of how Yahoo search handles relevance, covering ranking functions, semantic matching features, query rewriting, and recency and location sensitivity. The performance figures come from the commercial search engine.

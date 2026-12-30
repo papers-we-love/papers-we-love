@@ -14,7 +14,7 @@ This is a cross-listing of papers related to Clojure, it's core, contrib and pop
 
 ## Type Theory
 
-* [:scroll:](a-practical-optional-type-system-for-clojure.pdf) [Practical Optional Types for Clojure](http://frenchy64.github.io/papers/typed-clojure-draft.pdf) (draft)
+* [:scroll:](a-practical-optional-type-system-for-clojure.pdf) [Practical Optional Types for Clojure](http://frenchy64.github.io/papers/typed-clojure-draft.pdf) - Ambrose Bonnaire-Sergeant, Rowan Davies and Sam Tobin-Hochstadt (2016). Presents Typed Clojure, an optional type system for Clojure, with type system features for Java interoperability, heterogeneous maps and multimethods. It gives a formal model with a soundness proof and reports on experience using the system.
 
 ## Clojure/West 2014
 

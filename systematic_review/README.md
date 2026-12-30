@@ -1,3 +1,3 @@
 # Systematic Review
 
-* [:scroll:](systematic-review-in-software-engineering.pdf) [Systematic Review in Software Engineering](http://www.elizabete.com.br/site/Outros/Entradas/2012/11/19_Revisao_Sistematica_files/ConceitosRevisaoSistematica_Biolchini.pdf)
+* [:scroll:](systematic-review-in-software-engineering.pdf) [Systematic Review in Software Engineering](http://www.elizabete.com.br/site/Outros/Entradas/2012/11/19_Revisao_Sistematica_files/ConceitosRevisaoSistematica_Biolchini.pdf) - Jorge Biolchini, Paula Gomes Mian, Ana Candida Cruz Natali and Guilherme Horta Travassos (2005). Explains systematic review as a method for gathering and evaluating the evidence on a focused question, and proposes a conduction process and protocol template for software engineering research. The template is adapted from medical protocols and existing software engineering guidelines.

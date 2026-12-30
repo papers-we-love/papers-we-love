@@ -1,7 +1,7 @@
 # Networks
 
-* [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf)
-* [End-to-End Arguments in System Design](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
-* [Can SPDY Really Make the Web Faster?](https://yelkhatib.github.io/papers/Elkhatib2014spdy.pdf)
-* [Datacenter Traffic Control: Understanding Techniques and Trade-offs](https://osf.io/6qzxc/)
-* [B4: Experience with a Globally-Deployed Software Defined WAN](https://dl.acm.org/citation.cfm?id=2486019)
+* [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf) - Kenneth P. Birman et al. (1999). Introduces bimodal multicast (pbcast), a gossip-based protocol whose delivery guarantee is that a message almost always reaches nearly all or nearly no processes. Analysis and experiments indicate that it is scalable and keeps delivery throughput stable.
+* [End-to-End Arguments in System Design](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf) - J.H. Saltzer, D.P. Reed and D.D. Clark (1981). Argues that functions such as reliable delivery, encryption and duplicate suppression can only be implemented completely with the help of the applications at the endpoints of a system. Providing them at lower levels may therefore be redundant or justified only as a performance enhancement.
+* [Can SPDY Really Make the Web Faster?](https://yelkhatib.github.io/papers/Elkhatib2014spdy.pdf) - Yehia Elkhatib, Gareth Tyson and Michael Welzl (2014). Measures SPDY on live websites and in an emulated testbed, finding that it can either help or hurt page load times. Network characteristics and website infrastructure prove decisive for whether a deployment benefits.
+* [Datacenter Traffic Control: Understanding Techniques and Trade-offs](https://osf.io/6qzxc/) - Mohammad Noormohammadpour and Cauligi S. Raghavendra (2017). A tutorial on traffic control in datacenter networks, covering topologies, traffic properties and techniques such as transmission control, load balancing and scheduling. It sets out the trade-offs in cost, complexity and performance and concludes that a combination of techniques may be necessary.
+* [B4: Experience with a Globally-Deployed Software Defined WAN](https://dl.acm.org/citation.cfm?id=2486019) - Sushant Jain et al. (2013). Describes B4, Google's software-defined wide area network connecting its data centers, which uses OpenFlow and centralized traffic engineering. Reports on three years of production use, with many links running at near full utilization.

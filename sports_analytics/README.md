@@ -1,3 +1,3 @@
 # Sports Analytics
 
-* :scroll: [Predicting Points and Valuing Decisions in Real Time with NBA Optical Tracking Data](2014-ssac-pointwise-predicting-points-and-valuing-decisions-in-real-time.pdf)
+* [:scroll:](2014-ssac-pointwise-predicting-points-and-valuing-decisions-in-real-time.pdf) [POINTWISE: Predicting Points and Valuing Decisions in Real Time with NBA Optical Tracking Data](https://www.lukebornn.com/papers/cervone_ssac_2014.pdf) - Dan Cervone, Alexander D’Amour, Luke Bornn and Kirk Goldsberry (2014). Proposes expected possession value (EPV), an estimate from player-tracking data of how many points the offense can expect at each moment of a basketball possession. It lets analysts put a point value on decisions such as passing, dribbling or shooting, not just on the events that end a possession.

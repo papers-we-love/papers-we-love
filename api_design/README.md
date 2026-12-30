@@ -1,7 +1,5 @@
 # API Design
 
-* [Architectural Styles and the Design of Network-based Software Architectures (REST) by Roy Fielding](https://roy.gbiv.com/pubs/dissertation/fielding_dissertation.pdf)
-* :scroll: [Little Manual of API Design](api-design.pdf)
-* [The Factory Pattern in API Design: A Usability Evaluation](https://www.cs.cmu.edu/~NatProg/papers/Ellis2007FactoryUsability.pdf) by Brian Ellis, Jeffrey Stylos, and Brad Myers (2007)
-
-    > Where do programmers look first when they need to create an object? The authors compare factories and constructors in a user study. The tasks show how to test whether a caller can discover the intended way to use an API.
+* [Architectural Styles and the Design of Network-based Software Architectures](https://roy.gbiv.com/pubs/dissertation/fielding_dissertation.pdf) - Roy Thomas Fielding (2000). A doctoral dissertation that surveys architectural styles for network-based applications, classifies them by the properties they induce, and introduces the Representational State Transfer (REST) style. It explains the constraints that make up REST and how they guided the design of the modern Web, including the HTTP and URI standards.
+* [:scroll:](api-design.pdf) [The Little Manual of API Design](https://wwwbroy.in.tum.de/~blanchet/api-design.pdf) - Jasmin Blanchette (2008). A manual collecting the API design insights gained through years of developing the Qt framework at Trolltech. It describes the characteristics of good APIs, a design process and concrete guidelines for naming and semantics.
+* [The Factory Pattern in API Design: A Usability Evaluation](https://www.cs.cmu.edu/~NatProg/papers/Ellis2007FactoryUsability.pdf) - Brian Ellis, Jeffrey Stylos and Brad Myers (2007). Where do programmers look first when they need to create an object? The authors compare factories and constructors in a user study. The tasks show how to test whether a caller can discover the intended way to use an API.

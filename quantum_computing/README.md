@@ -2,6 +2,6 @@
 
 ## Included Papers
 
-* :scroll: [Advances in quantum machine learning (2015)](advance_in_quantum_machine_learning.pdf) (Jeremy Adcock, Euan Allen, Matthew Day, Stefan Frick, Janna Hinchliff, Mack Johnson, Sam Morley-Short, Sam Pallister, Alasdair Price, Stasja Stanisic)
-* :scroll: [Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer](shors_algorithm.pdf) (Peter W Shor)
-* :scroll: [A fast quantum mechanical algorithm for database search](grovers_algorithm.pdf) (Lov K. Grover)
+* [:scroll:](advance_in_quantum_machine_learning.pdf) [Advances in quantum machine learning](https://arxiv.org/pdf/1512.02900) - J. C. Adcock et al. (2015). A review, written by doctoral students at the University of Bristol, of quantum machine learning algorithms and their experimental implementations. It finds the field promising but notes that some published work lacks formal derivation, and argues for algorithms designed with the practical difficulties of implementation in mind.
+* [:scroll:](shors_algorithm.pdf) [Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer](https://arxiv.org/pdf/quant-ph/9508027) - Peter W. Shor (1996). Presents randomized quantum algorithms that factor integers and compute discrete logarithms in polynomial time, using the quantum Fourier transform. No efficient classical method was known for either problem, and several proposed cryptosystems rely on their difficulty.
+* [:scroll:](grovers_algorithm.pdf) [A fast quantum mechanical algorithm for database search](https://arxiv.org/pdf/quant-ph/9605043) - Lov K. Grover (1996). Presents a quantum algorithm that finds a marked item in an unsorted database of N items in O(sqrt(N)) steps, whereas any classical algorithm needs on the order of N. The paper notes that this is within a small constant factor of the fastest possible quantum algorithm.
