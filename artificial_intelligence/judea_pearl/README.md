@@ -1,3 +1,5 @@
+# Judea Pearl
+
 [Reverend Bayes on inference engines: A distributed hierarchical approach](http://ftp.cs.ucla.edu/pub/stat_ser/r30.pdf) -
 > The paper that began the probabilistic revolution in AI
 > by showing how several desirable properties of reasoning systems

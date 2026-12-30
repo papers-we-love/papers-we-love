@@ -1,4 +1,4 @@
-## Computer Science Fundamentals and History
+# Computer Science Fundamentals and History
 
 * "Turing, On computable numbers, with an application to the Entscheidungsproblem" by Alan Turing
   * As a PDF: [Turing, On computable numbers, with an application to the Entscheidungsproblem](https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf)

@@ -1,4 +1,4 @@
-## Networks
+# Networks
 
 * [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf)
 * [End-to-End Arguments in System Design](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)

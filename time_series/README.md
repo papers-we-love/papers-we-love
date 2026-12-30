@@ -1,7 +1,9 @@
+# Time Series
+
 Important papers relating to time-series data
 
-Time-series data presents specific but very common problems for efficient 
-analysis, resulting in the need for columnar data stores and iterative 
+Time-series data presents specific but very common problems for efficient
+analysis, resulting in the need for columnar data stores and iterative
 one-pass processing.
 
 The included documents are:
@@ -19,8 +21,7 @@ The included documents are:
   basic set of operators, we easily construct more powerful combined
   operators which cover a wide set of typical applications.
 
-* [:scroll:](https://github.com/papers-we-love/papers-we-love/blob/main/time_series/ts-asap.pdf)
-  [ASAP: Automatic Smoothing for Attention Prioritization in Streaming Time Series Visualization](https://arxiv.org/abs/1703.00983)  - Kexin Rong, Peter Bailis
+* [:scroll:](https://github.com/papers-we-love/papers-we-love/blob/main/time_series/ts-asap.pdf) [ASAP: Automatic Smoothing for Attention Prioritization in Streaming Time Series Visualization](https://arxiv.org/abs/1703.00983)  - Kexin Rong, Peter Bailis
 
   Time Series smoothing method to better prioritize attention in time series
   exploration and monitoring visualizations, smooth the time series as much as

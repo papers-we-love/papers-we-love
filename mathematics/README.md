@@ -1,7 +1,6 @@
-## Mathematics
+# Mathematics
 
 * :scroll: [The Transcendence of Pi](transcendence-of-pi.pdf) by Steve Mayer
-
 * :scroll: [Tilings](tilings.pdf) by Ardila
 
   The paper covers a broad swath of the topic on analysis of tiling, and related strategies.
@@ -32,13 +31,10 @@
 
   Young Tableau appear in combinatoric problems, representation theory, and the calculus of Grassmannians. Another common topic is sorting, and smarter ways to organise sub-sorts.
 
-
-### Topology
+## Topology
 
 * [Topology of Numbers](https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf) by hatcher
-
 * [Applied Algebraic Topology and Sensor Networks](https://www2.math.upenn.edu/~ghrist/preprints/ATSN.pdf) by Robert Ghrist
-
 * :scroll: [Intro to Tropical Algebra Geometry](intro-to-tropical-algebraic-geometry.pdf)
 
   Recently there have been some papers posted about tropical geometry of neural nets. Tropical is also said to be derived from CS. This is a good introduction.
