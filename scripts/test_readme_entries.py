@@ -334,6 +334,18 @@ class ApplyRefusals(unittest.TestCase):
         self.assertEqual(self.problems(extras=[{"label": "New", "url": "https://example.org/new"}]),
                          ["links"])
 
+    def test_bare_url_in_a_note_counts_as_a_link_of_the_entry(self):
+        text = doc(self.LINE, "", "    See https://example.org/glitch.pdf, the follow-up.")
+        self.assertEqual(self.problems(text), ["links"])  # dropping it is refused
+        kept = [{"label": "Follow-up", "url": "https://example.org/glitch.pdf"}]
+        self.assertEqual(apply(text, filled(text, extras=kept), max_year=2026)[1:], ([], 1))
+
+    def test_url_inside_an_archive_link_is_not_a_second_link(self):
+        archived = "https://web.archive.org/web/2020/https://example.org/a.txt"
+        text = doc(self.LINE, "  * [Copy](%s)" % archived)
+        data = filled(text, extras=[{"label": "Copy", "url": archived}])
+        self.assertEqual(apply(text, data, max_year=2026)[1:], ([], 1))
+
     def test_unknown_kind(self):
         self.assertEqual(self.problems(kind="book"), ["kind"])
 
