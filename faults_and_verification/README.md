@@ -3,7 +3,7 @@
 ## Program Verification
 
 * [Coq: The world’s best macro assembler?](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/coqasm.pdf) - Andrew Kennedy, Nick Benton, Jonas B. Jensen and Pierre-Evariste Dagand (2013). Models a subset of the x86 instruction set in Coq and uses the proof assistant itself as an assembler: programs are written in familiar assembly syntax, ordinary Coq definitions act as macros, and Coq computes the resulting bytes. The assembler is proved correct, so the generated code can be connected to separation-logic proofs about programs.
-* :scroll: [Epitaxis: a system for syntactic and semantic software queries](epitaxis-a-system-for-syntactic-and-semantic-software-queries.pdf)
+* [:scroll:](epitaxis-a-system-for-syntactic-and-semantic-software-queries.pdf) [EPITAXIS: A System for Syntactic and Semantic Software Queries using Deductive Retrieval and Symbolic Execution](https://web.archive.org/web/20200920211045id_/http://files.meetup.com/18381002/EPITAXIS%20ASystemForSyntacticAndSemanticSoftwareQueriesUsingDeduc.pdf) - James Benvenuto (2010). A PhD dissertation on a tool that lets programmers query source code for syntactic patterns and for behaviour found by symbolic execution, all through one Prolog-like search language. It aims to help maintainers cope with programs too large to hold in mind, and demonstrates a prototype for C.
 
 ## Fault Protection
 

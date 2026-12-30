@@ -19,7 +19,9 @@
 
 ## Hosted Papers
 
-* [:scroll:](dimensionality_reduction/a-sparse-johnson-lindenstrauss-transform.pdf) [A Sparse Johnson–Lindenstrauss Transform](https://arxiv.org/pdf/1004.4240) - Anirban Dasgupta, Ravi Kumar and Tamás Sarlós (2010). The JLT is still computationally expensive for a lot of applications and one goal would be to minimize the overall operations needed to do the projection's matrix multiplication. This paper showed that very sparse, structured random matrices could provide the JL guarantee on pairwise distances.
-* [:scroll:](dimensionality_reduction/toward-a-unified-theory-of-sparse-dimensionality-reduction-in-euclidean-space.pdf) [Toward a Unified Theory of Sparse Dimensionality Reduction in Euclidean Space](https://arxiv.org/pdf/1311.2542) - Jean Bourgain, Sjoerd Dirksen and Jelani Nelson (2013). This paper attempts to lay out the generic mathematical framework (in terms of convex analysis and functional analysis) for sparse dimensionality reduction. The first author is a Fields Medalist who is interested in taking techniques for Banach Spaces and applying them to this problem. This paper is a very technical paper that asks how sparse a random embedding can be, and how many dimensions it needs, given the geometry of the points being embedded.
 * [:scroll:](Understanding-Deep-Convolutional-Networks.pdf) [Understanding Deep Convolutional Networks](https://arxiv.org/pdf/1601.04920) - Stéphane Mallat (2016). Proposes a mathematical framework for how deep convolutional networks contract their input while keeping classes separate, using wavelets, scattering transforms and groups of local symmetries. It notes similarities with the treatment of symmetries in particle and statistical physics. ([Video on renormalization](https://www.youtube.com/watch?v=_qjPFF5Gv1I))
 * [:scroll:](General-self-similarity--an-overview.pdf) [General self-similarity: an overview](https://arxiv.org/pdf/math/0411343) - Tom Leinster (2004). Dr. Leinster's paper provides a concise, straightforward picture of self-similarity, describing a space by equations that say how it is glued together from copies of itself and other spaces.
+
+## Subtopics
+
+* [Dimensionality Reduction](dimensionality_reduction/)

@@ -1,10 +1,5 @@
 # Stringology
 
-🧭 Part of the pattern-matching group, in PWL
-
-* [Pattern Matching](../pattern_matching/README.md)
-* [Stringology](../pattern_stringology/README.md)
-
 ## External Papers
 
 * [A Taxonomy of Suffix Array Construction Algorithms](http://www.cas.mcmaster.ca/~bill/best/algorithms/07Taxonomy.pdf) - Simon J. Puglisi, W. F. Smyth and Andrew H. Turpin (2005). A great introduction to suffix arrays, but also a survey paper that is more than the sum of its citations, clarifying the presentation of all the algorithms with a unifying framework. ([Suffix arrays](http://en.wikipedia.org/wiki/Suffix_array))
@@ -12,4 +7,5 @@
 
 ## Related
 
+* [Pattern Matching](../pattern_matching/) - The companion topic in this collection, on pattern matching in programming languages and in text.
 * [Stringology](https://en.wikipedia.org/wiki/String_(computer_science)#String_processing_algorithms) - Stringology refers to one of the various kinds of string processing algorithms.
