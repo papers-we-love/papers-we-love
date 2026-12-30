@@ -2,6 +2,6 @@
 
 ## Security
 
-* [Analyzing Inter-Application Communication in Android](https://www.eecs.berkeley.edu/~daw/papers/intents-mobisys11.pdf)
-* [Effective Inter-Component Communication Mapping in Android with Epicc: An Essential Step Towards Holistic Security Analysis](http://docteau.github.io/pubs/octeau-sec13.pdf)
-* [FlowDroid: Precise Context, Flow, Field, Object-sensitive and Lifecycle-aware Taint Analysis for Android Apps](http://www.bodden.de/pubs/far+14flowdroid.pdf)
+* [Analyzing Inter-Application Communication in Android](https://www.eecs.berkeley.edu/~daw/papers/intents-mobisys11.pdf) - Erika Chin, Adrienne Porter Felt, Kate Greenwood and David Wagner (2011). Examines the security risks of Android's message passing between applications, where messages can be read, altered or forged by other apps. It introduces ComDroid, a tool that detects these vulnerabilities, and reports 34 exploitable ones in 20 applications.
+* [Effective Inter-Component Communication Mapping in Android with Epicc: An Essential Step Towards Holistic Security Analysis](http://docteau.github.io/pubs/octeau-sec13.pdf) - Damien Octeau et al. (2013). Recasts the mapping of communication between Android components as an interprocedural data-flow problem and implements it in a static analysis tool, Epicc. This lets security analyses follow interactions across components and applications more precisely and at the scale of many apps.
+* [FlowDroid: Precise Context, Flow, Field, Object-sensitive and Lifecycle-aware Taint Analysis for Android Apps](http://www.bodden.de/pubs/far+14flowdroid.pdf) - Steven Arzt et al. (2014). Presents FlowDroid, a static taint analysis for Android that models the app lifecycle and callbacks to find leaks of private data with few false alarms. It also introduces DroidBench, an open test suite for comparing such analysis tools.
