@@ -1,12 +1,5 @@
 # Pattern Matching
 
-🧭 Part of the pattern-matching group, in PWL
-
-* [Pattern Matching](../pattern_matching/README.md)
-* [Stringology](../pattern_stringology/README.md)
-
-----
-
 * [:scroll:](compiling-pattern-matching-to-good-decision-trees.pdf) [Compiling Pattern Matching to good Decision Trees](http://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf) - Luc Maranget (2008). Paper addresses the issue of compiling ML pattern matching to efficient decision trees.
 * [:scroll:](extensible-pattern-matching-extensible-language.pdf) [Extensible Pattern Matching in an Extensible Language](https://arxiv.org/pdf/1106.2578) - Sam Tobin-Hochstadt (2011). Paper presents a sophisticated pattern matcher for Racket, implemented as a language extension using macros. ([Racket](http://racket-lang.org/))
 * [:scroll:](warnings-for-pattern-matching.pdf) [Warnings for pattern matching](http://moscova.inria.fr/~maranget/papers/warn/warn.pdf) - Luc Maranget (2007). Paper examines the ML pattern-matching anomalies of useless clauses and non-exhaustive matches.
@@ -18,4 +11,5 @@
 
 ## Related
 
+* [Stringology](../pattern_stringology/) - The companion topic in this collection, on string processing algorithms.
 * [Pattern matching algorithms](https://en.wikipedia.org/wiki/Pattern_matching) - Pattern matching algorithms extend beyond strings, to include trees and other data structures.

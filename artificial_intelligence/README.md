@@ -1,6 +1,6 @@
 # Artificial Intelligence
 
-* :scroll: [Analysis of Three Bayesian Network Inference Algorithms: Variable Elimination, Likelihood Weighting, and Gibbs Sampling](3-bayesian-network-inference-algorithm.pdf) by Rose F. Liu, Rusmin Soetjipto
+* [:scroll:](3-bayesian-network-inference-algorithm.pdf) [Analysis of Three Bayesian Network Inference Algorithms: Variable Elimination, Likelihood Weighting, and Gibbs Sampling](https://raw.githubusercontent.com/papers-we-love/papers-we-love/main/artificial_intelligence/3-bayesian-network-inference-algorithm.pdf) - Rose F. Liu and Rusmin Soetjipto (2004). A course project report that implements three ways of answering queries on Bayesian networks, one exact and two based on sampling, then tests how elimination order, sample count and burn-in affect them. It weighs running time against accuracy and finds that which method to prefer depends on the network.
 * [:scroll:](efficient-selectivity-and-backup-operators-in-monte-carlo-tree-search.pdf) [Efficient Selectivity and Backup Operators in Monte-Carlo Tree Search](https://www.remi-coulom.fr/CG2006/CG2006.pdf) - Rémi Coulom (2006). Introduces a way to grow a game tree from random simulations, with selective allocation of simulations among moves and a backup rule that moves gradually from averaging outcomes toward minimax. Implemented in the 9x9 Go program Crazy Stone, it performed very well in tournaments.
 * [Computing Machinery and Intelligence](http://www.csee.umbc.edu/courses/471/papers/turing.pdf) - A. M. Turing (1950). Turing swaps the question of whether machines can think for an imitation game in which an interrogator tries to tell respondents apart from their written answers. He replies to a range of objections and suggests building a child-like machine that learns by being taught.
 * [Mastering the Game of Go with Deep Neural Networks and Tree Search](https://www.nature.com/articles/nature16961) - David Silver et al. (2016). Describes AlphaGo, which joins deep neural networks that choose moves and judge positions, trained on expert games and self-play, with Monte Carlo tree search. It beat the European champion Fan Hui, and the authors see hope for other AI problems that seemed intractable.
@@ -10,4 +10,8 @@
 
 ## Related
 
-* [Judea Pearl](http://bayes.cs.ucla.edu/jp_home.html) - Papers by Judea Pearl, 2011 winner of the ACM Turing Award. ([Summary of Papers](judea_pearl/))
+* [Judea Pearl](http://bayes.cs.ucla.edu/jp_home.html) - Papers by Judea Pearl, 2011 winner of the ACM Turing Award.
+
+## Subtopics
+
+* [Judea Pearl](judea_pearl/)

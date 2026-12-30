@@ -11,10 +11,5 @@
 
 ## Related Works
 
-### [A Mathematical Theory of Cryptography (1945)](https://www.iacr.org/museum/shannon/shannon45.pdf) - Shannon
-
-The original classified memo for Bell Labs that was republished in 1949 as ["Communication Theory of Secrecy Systems"](communication-theory-of-secrecy-systems.pdf).
-
-### :scroll: [A Mathematical Theory of Communication (1948)](../information_theory/a-mathematical-theory-of-communication-1948.pdf) - Shannon
-
-Shannon said that his wartime insights into communication theory and cryptography developed simultaneously and that "they were so close together you couldn’t separate them". ["Communication Theory of Secrecy Systems"](communication-theory-of-secrecy-systems.pdf) incorporates many concepts and formulations that also appeared in his 1948 paper.
+* [A Mathematical Theory of Cryptography](https://www.iacr.org/museum/shannon/shannon45.pdf) - C. E. Shannon (1945). The original classified memo for Bell Labs that was republished in 1949 as "Communication Theory of Secrecy Systems".
+* [:scroll:](../information_theory/a-mathematical-theory-of-communication-1948.pdf) [A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) - C. E. Shannon (1948). Develops a mathematical theory of communication that sets meaning aside and measures information with a logarithmic measure, leading to entropy and channel capacity. It extends earlier work by Nyquist and Hartley to account for noise and for the statistical structure of messages. Shannon said that his wartime insights into communication theory and cryptography developed simultaneously and that "they were so close together you couldn’t separate them"; "Communication Theory of Secrecy Systems" incorporates many concepts and formulations that also appeared in this paper.
