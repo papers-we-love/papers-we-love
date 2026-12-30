@@ -8,7 +8,7 @@ This is a cross-listing of papers related to Clojure, its core, contrib and popu
 
 ## Pattern Matching
 
-* [Compiling Pattern Matching to good Decision Trees](http://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf) - Luc Maranget (2008). Paper addresses the issue of compiling ML pattern matching to efficient decision trees. The basis of core.match.
+* [Compiling Pattern Matching to Good Decision Trees](http://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf) - Luc Maranget (2008). Paper addresses the issue of compiling ML pattern matching to efficient decision trees. The basis of core.match.
 
 ## Type Theory
 
