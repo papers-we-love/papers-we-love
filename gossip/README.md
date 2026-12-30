@@ -1,23 +1,23 @@
 # Gossip
 
 If you only read one of these papers, start with the classic Demers, et al paper:
-* [Epidemic Algorithms for Replicated Database Maintenance](http://bitsavers.informatik.uni-stuttgart.de/pdf/xerox/parc/techReports/CSL-89-1_Epidemic_Algorithms_for_Replicated_Database_Maintenance.pdf)
+* [Epidemic Algorithms for Replicated Database Maintenance](http://bitsavers.informatik.uni-stuttgart.de/pdf/xerox/parc/techReports/CSL-89-1_Epidemic_Algorithms_for_Replicated_Database_Maintenance.pdf) - Alan Demers et al. (1987). Studies how direct mail, anti-entropy and rumor mongering can spread updates through a database replicated at many sites, using analysis, simulation and experience on the Xerox Corporate Internet. It applies ideas from the mathematics of epidemics to replace complex deterministic consistency mechanisms with simple randomized ones.
 
 ## Peer sampling services
 
 Briefly, a peer sampling service is a system that maintains a restricted set (partial view) of the all machines participating in a gossip system.
-* [The Peer Sampling Service: Experimental Evaluation of Unstructured Gossip-Based Implementations](http://infoscience.epfl.ch/record/83409/files/neg--1184036295all.pdf)
-* [HyParView: a membership protocol for reliable gossip-based broadcast](http://asc.di.fct.unl.pt/~jleitao/pdf/dsn07-leitao.pdf)
-* [SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol](http://research.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf)
+* [The Peer Sampling Service: Experimental Evaluation of Unstructured Gossip-Based Implementations](https://www.inf.u-szeged.hu/~jelasity/cikkek/middleware04.pdf) - Márk Jelasity, Rachid Guerraoui, Anne-Marie Kermarrec and Maarten van Steen (2004). Treats the supply of gossip partners as a middleware service of its own and compares, by experiment, several ways of building it from partial views. None of the resulting overlays behaves like a traditional random graph, which undercuts the common analytical assumption that peers are picked uniformly at random.
+* [HyParView: a membership protocol for reliable gossip-based broadcast](http://asc.di.fct.unl.pt/~jleitao/pdf/dsn07-leitao.pdf) - João Leitão, José Pereira and Luís Rodrigues (2007). Presents HyParView, a membership protocol in which each node keeps a small active view, linked over TCP and used for flooding broadcasts, plus a larger passive view of replacement peers. The design aims to keep gossip broadcast reliable with a small fanout even when a large share of the nodes fail.
+* [SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol](http://research.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf) - Abhinandan Das, Indranil Gupta and Ashish Motivala (2002). Describes a group membership service that detects failures by randomly probing peers and spreads membership changes by piggybacking them on those probe messages. Separating the two jobs keeps per-member load and expected detection time independent of group size, and a suspicion step reduces false positives.
 
 ## Epidemic broadcast
 
-* [Large-Scale Newscast Computing on the Internet ](https://www.inf.u-szeged.hu/~jelasity/cikkek/ir-503.02.pdf)
-* [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf)
-* [Efficient Reconciliation and Flow Control for Anti-Entropy Protocols](http://www.cs.cornell.edu/home/rvr/papers/flowgossip.pdf)
-* [Epidemic Broadcast Trees](http://www.gsd.inesc-id.pt/~ler/reports/srds07.pdf)
+* [Large-Scale Newscast Computing on the Internet](https://www.inf.u-szeged.hu/~jelasity/cikkek/ir-503.02.pdf) - Márk Jelasity and Maarten van Steen (2002). Proposes newscast computing, a model in which agents communicate only by exchanging news items through a simple gossip protocol that carries application data and membership information together. A new process joins by copying the neighbour list of any existing member and leaves by simply falling silent, and the authors suggest uses such as multicasting, file sharing and resource discovery.
+* [Bimodal Multicast](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/BHO99.pdf) - Kenneth P. Birman et al. (1999). Introduces a multicast protocol that pairs an initial unreliable multicast with gossip-based repair, so that a message is very likely to reach almost all destinations or very few. It offers a middle ground between costly strong guarantees and best-effort delivery, with stable throughput under network loss and slow processes.
+* [Efficient Reconciliation and Flow Control for Anti-Entropy Protocols](http://www.cs.cornell.edu/home/rvr/papers/flowgossip.pdf) - Robbert van Renesse, Dan Dumitriu, Valient Gough and Chris Thomas (2008). Examines what happens to anti-entropy gossip when updates arrive faster than the bounded message size and CPU budget can carry them. It proposes a reconciliation method that favors updates not yet made obsolete, along with a flow control scheme that shares the available capacity fairly among participants.
+* [Epidemic Broadcast Trees](http://www.gsd.inesc-id.pt/~ler/reports/srds07.pdf) - João Leitão, José Pereira and Luís Rodrigues (2007). Presents Plumtree, a protocol that pushes message payloads along a broadcast tree embedded in a gossip overlay and uses the remaining links for lazy announcements. Those extra links recover lost messages and repair the tree, combining the low overhead of tree broadcast with the resilience of gossip.
 
 ## Failure Detectors
 
-* [A Gossip-Style Failure Detection Service](https://ecommons.cornell.edu/bitstream/handle/1813/7341/98-1687.pdf)
-* [The ϕ Accrual Failure Detector ](https://jaist.repo.nii.ac.jp/record/2011909/files/IS-RR-2004-010.pdf)
+* [A Gossip-Style Failure Detection Service](https://www.cs.cornell.edu/home/rvr/papers/GossipFD.pdf) - Robbert van Renesse, Yaron Minsky and Mark Hayden (1998). Proposes a failure detector in which members gossip heartbeat counters to randomly chosen peers, with a known probability of false detection. Extensions that exploit network topology and handle partitions let it scale to many members and serve as a building block for other distributed services.
+* [The ϕ Accrual Failure Detector](https://jaist.repo.nii.ac.jp/record/2011909/files/IS-RR-2004-010.pdf) - Naohiro Hayashibara, Xavier Défago, Rami Yared and Takuya Katayama (2004). Introduces accrual failure detectors, which report a continuously rising level of suspicion instead of a yes-or-no verdict, and implements one that adapts to observed heartbeat timing. This lets several applications with different quality-of-service needs choose their own thresholds while sharing one monitoring service.
