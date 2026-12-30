@@ -36,6 +36,8 @@ _LINK = r"\[.+?\]\(" + _URL + r"\)"
 _HEADING = re.compile(r"(#{1,6})\s+(.*)$")
 _BULLET = re.compile(r"(\s*)([*+-]|\d+\.)\s+(.*)$")
 _REFERENCE = re.compile(r"\[[^\]]+\]:\s*\S")
+# A paragraph that opens with a link, after any emphasis or scroll marker.
+_LOOSE_ENTRY = re.compile(r"(?:(?::scroll:|\U0001F4DC)\s*)?[*_]{0,3}\[[^\]]+\]\(")
 _HTML = re.compile(r"<[A-Za-z/!][^>]*>")
 _CODE_SPAN = re.compile(r"`[^`]*`")
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
@@ -96,6 +98,8 @@ _MESSAGES = {
     "html": "raw HTML is not used",
     "trailing-whitespace": "trailing whitespace",
     "final-newline": "the file must end with exactly one newline",
+    "entry-unbulleted": "an entry is a `*` bullet, not a paragraph",
+    "blockquote": "no blockquotes: a description goes on the entry's line",
     "entry-link": "an entry starts with `[Title](url)`",
     "entry-bare": "entry has no authors, year or description",
     "entry-year": "entry has no `(Year)`",
@@ -190,6 +194,10 @@ def lint_text(text: str, pdfs: Iterable[str] = (), subdirs: Iterable[str] = (),
         if not bullet:
             if _REFERENCE.match(line):
                 report(number, "reference-link")
+            elif line.lstrip().startswith(">"):
+                report(number, "blockquote")
+            elif previous != "bullet" and _LOOSE_ENTRY.match(line):
+                report(number, "entry-unbulleted")
             elif previous == "bullet":
                 report(number, "entry-multiline")
                 previous = "text"

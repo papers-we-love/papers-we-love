@@ -107,6 +107,28 @@ class FileLayout(unittest.TestCase):
     def test_paragraph_after_a_blank_line_is_allowed(self):
         self.assertEqual(lint(doc("Intro.", "", ENTRY), pdfs=(), subdirs=()), [])
 
+    def test_entry_written_as_a_paragraph(self):
+        found = lint(doc("[A Paper](https://example.org/a.pdf) - Ada Lovelace (1843). Why."),
+                     pdfs=(), subdirs=())
+        self.assertEqual([(f.line, f.code) for f in found], [(3, "entry-unbulleted")])
+
+    def test_emphasised_or_scroll_marked_paragraph_entry(self):
+        for start in ("**[A Paper](https://example.org/a.pdf)**", ":scroll: [A Paper](a.pdf)"):
+            with self.subTest(start=start):
+                self.assertEqual(codes(doc("Intro.", "", start), pdfs=(), subdirs=()),
+                                 ["entry-unbulleted"])
+
+    def test_link_inside_a_sentence_is_not_an_entry(self):
+        text = doc("See [the guide](https://example.org/g) first.", "", ENTRY)
+        self.assertEqual(lint(text, pdfs=(), subdirs=()), [])
+
+    def test_blockquote(self):
+        found = lint(doc(ENTRY, "", "> A note about it."), pdfs=(), subdirs=())
+        self.assertEqual([(f.line, f.code) for f in found], [(5, "blockquote")])
+
+    def test_quote_mark_inside_code_fence_is_not_a_blockquote(self):
+        self.assertEqual(lint(doc("```", "> prompt", "```", "", ENTRY), pdfs=(), subdirs=()), [])
+
     def test_reference_style_link(self):
         text = doc("* [A Paper][a] - Ada Lovelace (1843). Why.", "", "[a]: https://example.org/a.pdf")
         self.assertIn("reference-link", codes(text, pdfs=(), subdirs=()))
