@@ -106,6 +106,18 @@ def _parse_entry(body: str) -> Optional[Dict]:
     return entry
 
 
+def _notes(following: List[str]) -> List[str]:
+    """The lines that belong to an entry: indented ones, and blank lines between them."""
+    notes: List[str] = []
+    for line in following:
+        if line.strip() and not line[0].isspace():
+            break
+        notes.append(line)
+    while notes and not notes[-1].strip():
+        notes.pop()
+    return notes
+
+
 def extract(text: str, pdfs: Iterable[str] = ()) -> Dict:
     """Return the paper entries of a README as records, with what could not be parsed.
 
@@ -127,11 +139,7 @@ def extract(text: str, pdfs: Iterable[str] = ()) -> Dict:
         if entry is None:
             unparsed.append({"line": index + 1, "original": line})
             continue
-        notes = []
-        for following in lines[index + 1:]:
-            if not following.strip() or not following[0].isspace():
-                break
-            notes.append(following)
+        notes = _notes(lines[index + 1:])
         entries.append({"line": index + 1, "original": line, "notes": notes, **entry})
     listed = {unquote(target) for target in _ANY_TARGET.findall(text) if _is_local(target)}
     return {"entries": entries, "unparsed": unparsed,

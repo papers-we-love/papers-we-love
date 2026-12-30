@@ -101,6 +101,13 @@ class Extract(unittest.TestCase):
                          [["  * By Ada.", "    * [ASCII](https://example.org/a.txt)"], []])
         self.assertEqual([e["line"] for e in data["entries"]], [3, 6])
 
+    def test_indented_paragraph_after_a_blank_line_belongs_to_the_entry(self):
+        data = extract(doc("* [A Paper](https://example.org/a.pdf)", "", "  Why it matters.",
+                           "  More.", "", "  Second paragraph.", "", "Not indented.", "",
+                           "* [B](https://example.org/b.pdf)", "", "## Next"))
+        self.assertEqual([e["notes"] for e in data["entries"]],
+                         [["", "  Why it matters.", "  More.", "", "  Second paragraph."], []])
+
     def test_subtopics_and_related_sections_are_skipped(self):
         data = extract(doc("* [A Paper](https://example.org/a.pdf)", "", "## Subtopics", "",
                            "* [Child](child/)", "", "## Related", "", "### Talks", "",
@@ -208,6 +215,13 @@ class Apply(unittest.TestCase):
         self.assertEqual(new, doc(
             self.DONE + " ([ASCII](https://example.org/a.txt))",
             "* [B](https://example.org/b.pdf) - Ada Lovelace (1843). It matters."))
+
+    def test_paragraph_notes_are_replaced_too(self):
+        text = doc(self.LINE, "", "  Why it matters.", "", "## Next", "", "* [B](https://example.org/b.pdf)")
+        data = extract(text)
+        data["entries"][0].update(authors="Ada Lovelace", year=1843, description="It matters.")
+        self.assertEqual(self.run_apply(text, data), (
+            doc(self.DONE, "", "## Next", "", "* [B](https://example.org/b.pdf)"), [], 1))
 
     def test_related_entry_moves_to_a_new_related_section(self):
         text = doc("## Papers", "", self.LINE, "* [A talk](https://example.org/t)", "",
@@ -547,7 +561,7 @@ class Loaders(unittest.TestCase):
 
 
 def urls(text):
-    return sorted(set(re.findall(r"\]\(([^)\s]+)", text)))
+    return sorted(set(re.findall(r"\]\(([^()\s]+(?:\([^()\s]*\)[^()\s]*)*)\)", text)))
 
 
 class RepositoryReadmes(unittest.TestCase):
