@@ -7,7 +7,9 @@ A convenience script to download papers. This will scrape the README.md files fo
 
 The download utility is idempotent and can be run multiple times safely. It
 requires Wget and the standard `cksum` and `link` utilities. It publishes files
-atomically without replacing existing files.
+atomically without replacing existing files. It also downloads extensionless
+arXiv PDF links and links listed in `scripts/pdf_link_targets.txt`, adding
+`.pdf` to the local filename. Only links in the selected topics are fetched.
 
 When different URL directories would produce the same filename in one topic,
 the downloader prefixes each name with the `cksum` of its URL directory.

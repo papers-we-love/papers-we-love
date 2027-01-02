@@ -229,7 +229,7 @@ if grep -qvE '^/not_a_pdf\.pdf$' "${LOG_FILE}"; then
 fi
 [[ -z "$(find "${WORK_DIR}" -name '.pwl_download.*' -o -name '*.part')" ]]
 
-# Exercise the extensionless arXiv URLs in datastores and software_engineering_orgs.
+# Exercise extensionless arXiv routes and the direct PDFs in pdf_link_targets.txt.
 # Send the actual downloads to the local fixture and record the original targets.
 arxiv="${TMP_ROOT}/arxiv"
 mkdir "${arxiv}"
@@ -238,6 +238,9 @@ cat > "${arxiv}/README.md" <<'EOF'
 - [MDCC](https://arxiv.org/pdf/1203.6049)
 - [Happiness](https://arxiv.org/pdf/1904.08239)
 - [Versioned](https://export.arxiv.org/pdf/cs/0001001v2/?ref=notes#page=3)
+- [GN&C](https://dataverse.jpl.nasa.gov/api/access/datafile/3548#page=2)
+- [Conditional Random Fields](https://repository.upenn.edu/server/api/core/bitstreams/4905e2c0-e9d5-4961-804b-973de8bdfc7c/content)
+- [Different query](https://dataverse.jpl.nasa.gov/api/access/datafile/3548?format=metadata)
 - [Abstract](https://arxiv.org/abs/1203.6049)
 - [Not a paper](https://arxiv.org/pdf/notes)
 - [Other host](https://example.org/pdf/1203.6049)
@@ -257,7 +260,10 @@ diff -u - "${arxiv}/requests" <<'EOF'
 https://arxiv.org/pdf/1203.6049
 https://arxiv.org/pdf/1904.08239
 https://export.arxiv.org/pdf/cs/0001001v2/?ref=notes#page=3
+https://dataverse.jpl.nasa.gov/api/access/datafile/3548#page=2
+https://repository.upenn.edu/server/api/core/bitstreams/4905e2c0-e9d5-4961-804b-973de8bdfc7c/content
 EOF
+[[ -s "${arxiv}/3548.pdf" && -s "${arxiv}/content.pdf" ]]
 [[ -s "${arxiv}/1203.6049.pdf" && -s "${arxiv}/1904.08239.pdf" && -s "${arxiv}/0001001v2.pdf?ref=notes" ]]
 
 # A failed request should identify the missing paper without losing its namesake.
