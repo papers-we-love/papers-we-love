@@ -7,6 +7,24 @@ command -v mktemp > /dev/null 2>&1 || { echo "Error: mktemp not installed." ; ex
 command -v link > /dev/null 2>&1 || { echo "Error: link not installed." ; exit 1 ; }
 command -v cksum > /dev/null 2>&1 || { echo "Error: cksum not installed." ; exit 1 ; }
 
+# Load known extensionless PDFs before descending into topic directories.
+targets_file="$(dirname "$0")/pdf_link_targets.txt"
+pdf_targets=()
+if [[ -f "${targets_file}" ]]; then
+    while read -r target || [[ -n "${target}" ]]; do
+        [[ "${target}" == http://* || "${target}" == https://* ]] || continue
+        pdf_targets+=("${target%%#*}")
+    done < "${targets_file}"
+fi
+
+_is_listed_pdf() {
+    local target
+    for target in "${pdf_targets[@]}"; do
+        [[ "${1%%#*}" == "${target}" ]] && return 0
+    done
+    return 1
+}
+
 # Percent-decode a URL component like Wget:
 # - %XX (hex) is decoded to its byte, except NUL/control bytes (0x00-0x1F, 0x7F)
 #   and '/' (%2F/%2f) which remain percent-encoded with uppercase hex digits.
@@ -113,8 +131,9 @@ download_for_directory() {
                 [[ -n "${url}" ]] || continue
                 path="${url%%[?#]*}"
                 file_url="${url}"
-                if [[ "${path}" =~ ${arxiv_pdf} ]]; then
-                    # Keep the .pdf filename from older links, but request the original URL.
+                if [[ "${path}" =~ ${arxiv_pdf} ]] ||
+                   { [[ "${path}" != *.[pP][dD][fF] ]] && _is_listed_pdf "${url}"; }; then
+                    # Add the suffix only to the local name, not the requested URL.
                     file_url="${path%/}.pdf${url#"${path}"}"
                     path="${path%/}"
                 elif [[ "${url}" != *.[pP][dD][fF]* ]]; then
