@@ -46,6 +46,7 @@ MIN_YEAR = 1800
 _URL = r"[^()\s]+(?:\([^()\s]*\)[^()\s]*)*"
 _LINK = re.compile(r"\[(?P<label>.+?)\]\((?P<url>" + _URL + r")\)")
 _ANY_TARGET = re.compile(r"\]\((" + _URL + r")\)")
+_AUTOLINK = re.compile(r"<(https?://[^<>\s]+)>", re.IGNORECASE)
 _BARE_URL = re.compile(r"(?<![\w(<\[/=])https?://[^\s<>()\[\]]+")
 _HOSTED = re.compile(r"\[:scroll:\]\((?P<file>" + _URL + r")\) ")
 _MARKER = re.compile(r"(?::scroll:|\U0001F4DC)\s*")
@@ -197,9 +198,10 @@ def _problem(record: Dict, baseline: Optional[Dict], file_exists: Callable[[str]
         return "description must be one line with no links, ending with a full stop"
     source = "\n".join([baseline["original"]] + baseline["notes"])
     # A URL written out in a note, not as a Markdown link, is a link of the entry too.
-    before = set(_ANY_TARGET.findall(source)) \
+    before = set(_ANY_TARGET.findall(source)) | set(_AUTOLINK.findall(source)) \
         | {bare.rstrip(".,;:!?*_") for bare in _BARE_URL.findall(source)}
-    after = set(_ANY_TARGET.findall(_render(record)))
+    rendered = _render(record)
+    after = set(_ANY_TARGET.findall(rendered)) | set(_AUTOLINK.findall(rendered))
     allowed_new = {url if not baseline["url"] else None, hosted if not baseline["hosted"] else None}
     # A link to this repository's own copy may give way to the stored file it names.
     dropped = {link for link in before - after

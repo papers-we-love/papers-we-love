@@ -340,6 +340,16 @@ class ApplyRefusals(unittest.TestCase):
         kept = [{"label": "Follow-up", "url": "https://example.org/glitch.pdf"}]
         self.assertEqual(apply(text, filled(text, extras=kept), max_year=2026)[1:], ([], 1))
 
+    def test_autolink_in_a_note_must_be_kept_in_full(self):
+        url = "https://example.org/code(v2)"
+        text = doc(self.LINE, "  See <%s>." % url)
+        self.assertEqual(self.problems(text), ["links"])
+        kept = [{"label": "Code", "url": url}]
+        self.assertEqual(apply(text, filled(text, extras=kept), max_year=2026)[1:], ([], 1))
+
+    def test_new_autolink_in_a_description_is_refused(self):
+        self.assertEqual(self.problems(description="See <https://example.org/new>."), ["links"])
+
     def test_emphasis_closing_after_a_bare_url_is_not_part_of_it(self):
         text = doc(self.LINE, "", "    *Available: https://example.org/glitch.pdf*")
         kept = [{"label": "Copy", "url": "https://example.org/glitch.pdf"}]
